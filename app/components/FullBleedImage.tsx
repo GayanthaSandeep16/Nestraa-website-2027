@@ -3,7 +3,7 @@ export default function FullBleedImage() {
     <section
       className="relative w-full min-h-[70vh] flex items-center overflow-hidden"
       style={{
-        backgroundImage: 'url(https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=1800&q=80)',
+        backgroundImage: 'url(https://images.unsplash.com/photo-1616225273962-05c320ca73d2?q=80&w=1828&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }}

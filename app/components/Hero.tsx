@@ -4,7 +4,7 @@ export default function Hero() {
       id="home"
       className="relative w-full min-h-screen flex items-end pb-20 overflow-hidden"
       style={{
-        backgroundImage: 'url(https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=1800&q=80)',
+        backgroundImage: 'url(https://images.unsplash.com/photo-1553267574-277716d448fb?q=80&w=1756&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }}
@@ -40,7 +40,7 @@ export default function Hero() {
       {/* Bottom wave into next section */}
       <div className="absolute bottom-0 left-0 right-0 pointer-events-none">
         <svg viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
-          <path d="M0 80L1440 80L1440 40C1100 80 800 10 500 40C300 60 150 20 0 40Z" fill="#fdf6ec"/>
+          <path d="M0 80L1440 80L1440 40C1100 80 800 10 500 40C300 60 150 20 0 40Z" fill="#fdf6ec" />
         </svg>
       </div>
     </section>
