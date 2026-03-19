@@ -19,6 +19,9 @@ const lato = Lato({
 export const metadata: Metadata = {
   title: 'Nestraa — Pure Ceylon Spices',
   description: 'Premium Ceylon spices from the highlands of Haldummulla, Sri Lanka.',
+  icons: {
+    icon: '/favicon.ico',
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
