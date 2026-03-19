@@ -1,4 +1,5 @@
 'use client'
+import Image from 'next/image'
 import { useState, useEffect } from 'react'
 
 const links = [
@@ -20,13 +21,18 @@ export default function Navbar() {
 
   const navBg = scrolled ? 'bg-white shadow-sm' : 'bg-transparent'
   const textColor = scrolled ? 'text-brand-green-dark' : 'text-white'
-  const logoColor = scrolled ? 'text-brand-green' : 'text-white'
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${navBg}`}>
       <div className="max-w-7xl mx-auto px-6 lg:px-10 h-16 flex items-center justify-between">
-        <a href="#home" className={`font-display font-bold text-2xl tracking-widest transition-colors ${logoColor}`}>
-          NESTRAA
+        <a href="#home" className="flex items-center">
+          <Image 
+            src="/Nestraa-logo.png" 
+            alt="Nestraa Logo" 
+            width={120} 
+            height={40} 
+            className="h-10 w-auto object-contain"
+          />
         </a>
         <div className={`hidden md:flex items-center gap-10 ${textColor}`}>
           {links.map(l => (

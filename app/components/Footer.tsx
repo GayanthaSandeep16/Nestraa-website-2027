@@ -1,3 +1,5 @@
+import Image from 'next/image'
+
 const links = [
   { label: 'Home',        href: '#home' },
   { label: 'Our Spices',  href: '#spices' },
@@ -11,7 +13,13 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-6 lg:px-10 pt-16 pb-0">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 pb-14 border-b border-white/10">
           <div>
-            <p className="font-display font-bold text-3xl text-brand-gold tracking-widest mb-2">NESTRAA</p>
+            <Image 
+              src="/Nestraa-logo.png" 
+              alt="Nestraa Logo" 
+              width={140} 
+              height={46} 
+              className="h-12 w-auto object-contain mb-2"
+            />
             <p className="text-white/40 text-xs uppercase tracking-[0.3em] mb-5">Pure Ceylon Spices</p>
             <p className="text-white/40 text-xs leading-relaxed">
               Nestra (Private) Limited<br />
