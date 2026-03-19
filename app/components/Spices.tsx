@@ -28,9 +28,9 @@ export default function Spices() {
               <span className="text-3xl mt-0.5 group-hover:scale-110 transition-transform">{s.emoji}</span>
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="font-display font-bold text-xl text-brand-green-dark">{s.name}</p>
+                  <p className="font-display font-bold text-2xl text-brand-green-dark">{s.name}</p>
                 </div>
-                <p className="text-gray-500 text-sm font-body leading-relaxed">{s.desc}</p>
+                <p className="text-gray-500 text-base font-body leading-relaxed">{s.desc}</p>
               </div>
             </div>
           ))}
