@@ -35,7 +35,7 @@ const data: ProductData = {
     ],
     healthUses: [
         'Naturally rich in allicin, known for immune support',
-        'A convenient way to enjoy garlic's health benefits daily',
+        "A convenient way to enjoy garlic's health benefits daily",
     ],
     proTip:
         'Garlic powder provides a smooth and consistent garlic flavor compared to fresh garlic. Use in small quantities to balance flavor without overpowering the dish.',
