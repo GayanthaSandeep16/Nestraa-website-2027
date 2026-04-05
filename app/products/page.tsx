@@ -1,5 +1,5 @@
-import Image from 'next/image'
 import Link from 'next/link'
+import Navbar from '../components/Navbar'
 
 const products = [
     {
@@ -70,29 +70,10 @@ export default function ProductsPage() {
     return (
         <div className="min-h-screen bg-brand-cream">
 
-            {/* ── Navbar ── */}
-            <nav className="bg-brand-green-dark sticky top-0 z-50">
-                <div className="max-w-7xl mx-auto px-6 lg:px-10 h-16 flex items-center justify-between">
-                    <Link href="/" className="flex items-center">
-                        <Image
-                            src="/Nestraa-logo.png"
-                            alt="Nestraa"
-                            width={110}
-                            height={36}
-                            className="h-9 w-auto object-contain brightness-0 invert"
-                        />
-                    </Link>
-                    <Link
-                        href="/"
-                        className="text-white/70 hover:text-brand-gold transition-colors text-sm font-body tracking-wide"
-                    >
-                        ← Home
-                    </Link>
-                </div>
-            </nav>
+            <Navbar />
 
             {/* ── Hero banner ── */}
-            <section className="bg-brand-green-dark text-white">
+            <section className="bg-brand-green-dark text-white pt-16">
                 <div className="max-w-7xl mx-auto px-6 lg:px-10 py-20">
                     <p className="text-brand-gold uppercase tracking-[0.35em] text-xs font-bold mb-4 font-body">
                         Pure Ceylon Spices

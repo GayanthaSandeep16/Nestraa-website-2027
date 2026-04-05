@@ -1,7 +1,7 @@
 'use client'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
+import Navbar from '../../components/Navbar'
 
 export interface NutritionItem {
     label: string
@@ -58,29 +58,10 @@ export default function ProductPage({ data }: { data: ProductData }) {
     return (
         <div className="min-h-screen bg-brand-cream">
 
-            {/* ── Navbar ── */}
-            <nav className="bg-brand-green-dark sticky top-0 z-50">
-                <div className="max-w-7xl mx-auto px-6 lg:px-10 h-16 flex items-center justify-between">
-                    <Link href="/" className="flex items-center">
-                        <Image
-                            src="/Nestraa-logo.png"
-                            alt="Nestraa"
-                            width={110}
-                            height={36}
-                            className="h-9 w-auto object-contain brightness-0 invert"
-                        />
-                    </Link>
-                    <Link
-                        href="/#spices"
-                        className="text-white/70 hover:text-brand-gold transition-colors text-sm font-body tracking-wide"
-                    >
-                        ← All Spices
-                    </Link>
-                </div>
-            </nav>
+            <Navbar />
 
             {/* ── Hero ── */}
-            <section className="bg-brand-green-dark text-white overflow-hidden">
+            <section className="bg-brand-green-dark text-white overflow-hidden pt-16">
                 <div className="max-w-7xl mx-auto px-6 lg:px-10 py-20 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
 
                     {/* Text */}
