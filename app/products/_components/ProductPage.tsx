@@ -39,6 +39,8 @@ export interface ProductData {
     ingredientScientific: string
     /** Nutrition facts per 100g */
     nutrition: NutritionItem[]
+
+    ingredientSubtitle?: string
 }
 
 const tabs = ['Description', 'Usage', 'Ingredients & Nutrition', 'Storage']
@@ -265,7 +267,9 @@ export default function ProductPage({ data }: { data: ProductData }) {
                         {/* Ingredients */}
                         <div className="bg-white rounded-xl border border-gray-100 p-8 mb-8">
                             <h3 className="font-display font-bold text-brand-green-dark text-2xl mb-2">Ingredients</h3>
-                            <p className="text-gray-400 font-body text-sm mb-6">Single ingredient. Nothing else.</p>
+                            <p className="text-gray-400 font-body text-sm mb-6">
+                                {data.ingredientSubtitle ?? 'Single ingredient. Nothing else.'}
+                            </p>
                             <div className="flex items-center gap-4 bg-brand-cream rounded-lg px-6 py-4">
                                 <span className="text-2xl">🫙</span>
                                 <div>
