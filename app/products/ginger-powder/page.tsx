@@ -5,6 +5,7 @@ const data: ProductData = {
     tagline:
         'Warm, pungent, and packed with natural goodness — made from premium Sri Lankan ginger roots hygienically dried and finely ground to lock in every bit of aroma and flavor.',
     badges: ['100% Natural', 'Strong Aroma', 'No Additives', 'Export Quality'],
+    image: '/assets/images/products/ginger.png',
 
     descHeading: 'Pure Warmth from',
     descHeadingHighlight: "Sri Lanka's Rich Soils",

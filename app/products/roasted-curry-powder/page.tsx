@@ -9,6 +9,7 @@ const data: ProductData = {
     tagline:
         'A rich, deep-roasted signature blend — crafted from hand-selected Sri Lankan spices, roasted to perfection for authentic, aromatic flavour in every pack.',
     badges: ['Traditional Blend', 'Deep Roasted', 'No Additives', 'Export Quality'],
+    image: '/assets/images/products/roasted-curry.png',
 
     descHeading: 'The Soul of',
     descHeadingHighlight: 'Sri Lankan Cooking',

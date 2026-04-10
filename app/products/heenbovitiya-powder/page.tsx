@@ -6,6 +6,7 @@ const data: ProductData = {
     tagline:
         'A rare Ayurvedic herb from the highlands of Sri Lanka — naturally grown, hygienically processed, and finely ground to preserve its traditional medicinal properties.',
     badges: ['100% Herbal', 'Ayurvedic', 'No Additives', 'Naturally Grown'],
+    image: '/assets/images/products/heenbovitiya.png',
 
     descHeading: 'A Treasured Herb from',
     descHeadingHighlight: "Sri Lanka's Natural Highlands",

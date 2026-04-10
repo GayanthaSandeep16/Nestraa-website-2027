@@ -5,6 +5,7 @@ const data: ProductData = {
     tagline:
         'Vibrant red, bold heat, and pure Sri Lankan fire — made from carefully selected dried chillies, hygienically processed and finely ground to preserve natural color and flavor.',
     badges: ['100% Natural', 'Bold Heat', 'No Additives', 'Export Quality'],
+    image: '/assets/images/products/chili.png',
 
     descHeading: 'Bold Flavor from',
     descHeadingHighlight: "Sri Lanka's Sun-Dried Chillies",

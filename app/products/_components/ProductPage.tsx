@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useState } from 'react'
 import Navbar from '../../components/Navbar'
 
@@ -13,6 +14,8 @@ export interface ProductData {
     name: string
     /** e.g. "Powder" – shown in gold below the name */
     nameSuffix?: string
+    /** Product image path */
+    image?: string
     /** Short tagline shown in the hero */
     tagline: string
     /** Badge labels shown in the hero */
@@ -92,26 +95,26 @@ export default function ProductPage({ data }: { data: ProductData }) {
                         </div>
                     </div>
 
-                    {/* Product image placeholder */}
+                    {/* Product image */}
                     <div className="flex justify-center md:justify-end">
                         <div className="relative w-72 h-72 md:w-96 md:h-96 rounded-2xl overflow-hidden bg-white/5 border border-white/10 flex items-center justify-center">
-                            {/*
-                                TODO: Replace this placeholder with:
+                            {data.image ? (
                                 <Image
-                                  src={`/products/${data.name.toLowerCase()}-powder.jpg`}
-                                  alt={`Nestraa ${data.name} Powder`}
+                                  src={data.image}
+                                  alt={`Nestraa ${data.name} ${data.nameSuffix ?? 'Powder'}`}
                                   fill
                                   className="object-cover"
                                 />
-                            */}
-                            <div className="flex flex-col items-center gap-3 text-white/20">
-                                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-                                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                                    <circle cx="8.5" cy="8.5" r="1.5" />
-                                    <polyline points="21,15 16,10 5,21" />
-                                </svg>
-                                <p className="text-xs font-body tracking-widest uppercase">Product Image</p>
-                            </div>
+                            ) : (
+                                <div className="flex flex-col items-center gap-3 text-white/20">
+                                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                                        <circle cx="8.5" cy="8.5" r="1.5" />
+                                        <polyline points="21,15 16,10 5,21" />
+                                    </svg>
+                                    <p className="text-xs font-body tracking-widest uppercase">Product Image</p>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

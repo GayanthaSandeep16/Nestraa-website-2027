@@ -5,6 +5,7 @@ const data: ProductData = {
     tagline:
         'Rich golden color, strong aroma, and powerful health benefits — made from premium turmeric roots hygienically dried and finely ground to preserve every bit of natural goodness.',
     badges: ['100% Natural', 'Rich Color', 'No Additives', 'Export Quality'],
+    image: '/assets/images/products/turmeric.png',
 
     descHeading: 'Golden Goodness from',
     descHeadingHighlight: "Sri Lanka's Finest Soils",

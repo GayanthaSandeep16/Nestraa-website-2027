@@ -5,6 +5,7 @@ const data: ProductData = {
     tagline:
         'Bold, sharp, and freshly ground from the finest Ceylon black pepper — sourced from the fertile highlands of Haldummulla, Uva Province.',
     badges: ['100% Natural', 'No Additives', 'Highland Origin', 'Export Quality'],
+    image: '/assets/images/products/pepper.png',
 
     descHeading: 'From the Heart of',
     descHeadingHighlight: 'Haldummulla',

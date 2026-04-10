@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import Navbar from '../components/Navbar'
 
 const products = [
@@ -8,6 +9,7 @@ const products = [
         tagline: 'Warm, pungent & packed with natural goodness',
         badges: ['100% Natural', 'Strong Aroma'],
         emoji: '🫚',
+        image: '/assets/images/products/ginger.png',
     },
     {
         slug: 'pepper-powder',
@@ -15,6 +17,7 @@ const products = [
         tagline: 'Bold, sharp & freshly ground from Ceylon highlands',
         badges: ['Highland Origin', 'No Additives'],
         emoji: '🌑',
+        image: '/assets/images/products/pepper.png',
     },
     {
         slug: 'cinnamon-powder',
@@ -22,6 +25,7 @@ const products = [
         tagline: 'Delicate aroma & mild sweetness of True Ceylon Cinnamon',
         badges: ['True Ceylon', 'Export Quality'],
         emoji: '🟤',
+        image: '/assets/images/products/cinnamon.png',
     },
     {
         slug: 'turmeric-powder',
@@ -29,6 +33,7 @@ const products = [
         tagline: 'Rich golden color & powerful health benefits',
         badges: ['Rich Color', '100% Natural'],
         emoji: '🟡',
+        image: '/assets/images/products/turmeric.png',
     },
     {
         slug: 'chili-powder',
@@ -36,6 +41,7 @@ const products = [
         tagline: 'Vibrant red, bold heat & pure Sri Lankan fire',
         badges: ['Bold Heat', 'No Additives'],
         emoji: '🌶️',
+        image: '/assets/images/products/chili.png',
     },
     {
         slug: 'roasted-curry-powder',
@@ -43,6 +49,7 @@ const products = [
         tagline: 'Deep-roasted signature blend of hand-selected spices',
         badges: ['Traditional Blend', 'Deep Roasted'],
         emoji: '🫙',
+        image: '/assets/images/products/roasted-curry.png',
     },
     {
         slug: 'heenbovitiya-powder',
@@ -50,6 +57,7 @@ const products = [
         tagline: 'Rare Ayurvedic herb from Sri Lanka\'s natural highlands',
         badges: ['100% Herbal', 'Ayurvedic'],
         emoji: '🌿',
+        image: '/assets/images/products/heenbovitiya.png',
     },
     {
         slug: 'garlic-powder',
@@ -103,10 +111,19 @@ export default function ProductsPage() {
                             className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                         >
                             {/* Image area */}
-                            <div className="bg-brand-green-dark/5 h-48 flex items-center justify-center border-b border-gray-100">
-                                <div className="flex flex-col items-center gap-3 text-brand-green-dark/20 group-hover:text-brand-green-dark/30 transition-colors">
-                                    <span className="text-6xl">{p.emoji}</span>
-                                </div>
+                            <div className="bg-brand-green-dark/5 h-60 flex items-center justify-center border-b border-gray-100 relative">
+                                {p.image ? (
+                                    <Image
+                                        src={p.image}
+                                        alt={p.name}
+                                        fill
+                                        className="object-cover"
+                                    />
+                                ) : (
+                                    <div className="flex flex-col items-center gap-3 text-brand-green-dark/20 group-hover:text-brand-green-dark/30 transition-colors">
+                                        <span className="text-6xl">{p.emoji}</span>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Content */}

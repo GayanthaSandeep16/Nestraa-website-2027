@@ -5,6 +5,7 @@ const data: ProductData = {
     tagline:
         'Delicate aroma, mild sweetness, and superior quality — made from true Ceylon cinnamon, the finest in the world, grown and harvested in Sri Lanka.',
     badges: ['100% Natural', 'True Ceylon', 'No Additives', 'Export Quality'],
+    image: '/assets/images/products/cinnamon.png',
 
     descHeading: "The World's Finest",
     descHeadingHighlight: 'True Cinnamon',
