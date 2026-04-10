@@ -65,6 +65,7 @@ const products = [
         tagline: 'Pure, intense garlic — no fillers, no additives',
         badges: ['No Fillers', 'Export Quality'],
         emoji: '🧄',
+        image: '/assets/images/products/garlic.png',
     },
 ]
 

@@ -5,6 +5,7 @@ const data: ProductData = {
     tagline:
         'Pure, intense garlic with no fillers and no additives — made from high-quality Sri Lankan garlic cloves, hygienically dried and finely ground for consistent, rich flavor every time.',
     badges: ['100% Natural', 'No Fillers', 'No Additives', 'Export Quality'],
+    image: '/assets/images/products/garlic.png',
 
     descHeading: 'Pure Garlic Goodness from',
     descHeadingHighlight: 'Sri Lankan Farms',
