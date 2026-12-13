@@ -1,0 +1,54 @@
+import { useQuery } from 'convex/react'
+import { api } from '../../convex/_generated/api'
+import HeroSection from '../components/home/HeroSection'
+import LiveTicker from '../components/home/LiveTicker'
+import PromoPopup from '../components/home/PromoPopup'
+import ProductsSection from '../components/home/ProductsSection'
+import CategoriesSection from '../components/home/CategoriesSection'
+import OffersSection from '../components/home/OffersSection'
+import CookingTipsSection from '../components/home/CookingTipsSection'
+import EnquirySection from '../components/home/EnquirySection'
+import type { Page } from '../lib/router'
+import { categorySearch } from './OurProduct'
+import type { Product, ProductCategory } from '../data/products'
+import type { HomeProduct } from '../data/home'
+
+interface HomePageProps {
+  products: Product[]
+  onNavigate?: (page: Page, query?: string) => void
+  onViewProduct?: (slug: string) => void
+}
+
+// Card details for the rotating product cylinder.
+function toHomeProduct(product: Product): HomeProduct {
+  return {
+    name: product.name,
+    slug: product.slug,
+    price: product.price ? `Rs. ${product.price.toLocaleString()}` : undefined,
+    tag: product.discountActive ? product.discountLabel || 'Offer' : product.isPremium ? 'Premium' : 'Available',
+    img: product.image
+  }
+}
+
+export default function HomePage({ products, onNavigate, onViewProduct }: HomePageProps) {
+  // Live bar text and the startup promotion are edited in the admin dashboard.
+  const home = useQuery(api.site.getHome)
+
+  const goToProducts = () => onNavigate?.('ourproduct')
+  const goToShop = () => onNavigate?.('shop')
+  const viewProduct = (slug?: string) => (slug && onViewProduct ? onViewProduct(slug) : goToProducts())
+  const goToCategory = (category: ProductCategory) => onNavigate?.('ourproduct', categorySearch(category))
+
+  return (
+    <div className="bg-forest-900 font-sans text-white">
+      {home ? <PromoPopup promo={home.promo} /> : null}
+      <HeroSection onExplore={goToProducts} onShop={goToShop} />
+      <LiveTicker items={home?.liveItems} />
+      <ProductsSection products={products.map(toHomeProduct)} onViewProduct={viewProduct} onViewAll={goToProducts} />
+      <CategoriesSection onExplore={goToCategory} />
+      <OffersSection />
+      <CookingTipsSection />
+      <EnquirySection />
+    </div>
+  )
+}

@@ -1,0 +1,20 @@
+import Reveal from '../Reveal'
+
+export default function OffersSection() {
+  return (
+    <section className="bg-forest-800 py-24">
+      <div className="mx-auto max-w-7xl px-6">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2rem] border border-gold/20 bg-[linear-gradient(135deg,_rgba(212,160,23,0.14),_rgba(255,255,255,0.03))] px-8 py-14 text-center md:px-16">
+            <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">Special Offers · Coming Soon</p>
+            <h2 className="mt-4 font-serif text-3xl text-white md:text-4xl">No Discounts Available Now</h2>
+            <p className="mx-auto mt-3 max-w-lg text-white/70">
+              Seasonal offers and launch discounts will be updated here soon.
+            </p>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
