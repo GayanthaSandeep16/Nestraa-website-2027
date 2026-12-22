@@ -18,13 +18,6 @@ export default class ErrorBoundary extends React.Component<Props, State> {
     // console.error('ErrorBoundary caught', error, info)
   }
 
-  handleUseLocal = () => {
-    try {
-      localStorage.setItem('USE_LOCAL_DATA', '1')
-    } catch (e) {}
-    window.location.reload()
-  }
-
   handleRetry = () => {
     this.setState({ hasError: false, error: undefined })
     // Try a hard reload which may retry network calls
@@ -40,9 +33,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
             <p className="mb-4">The app encountered an error while loading backend functions.</p>
             <div className="flex gap-3">
               <button onClick={this.handleRetry} className="px-4 py-2 bg-indigo-600 rounded">Retry</button>
-              <button onClick={this.handleUseLocal} className="px-4 py-2 bg-slate-700 rounded">Use Local Mode</button>
             </div>
-            <p className="mt-4 text-sm text-slate-400">Selecting "Use Local Mode" will load local seed data and bypass Convex for development.</p>
           </div>
         </div>
       )

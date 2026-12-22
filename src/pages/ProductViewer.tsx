@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Product } from '../data/products'
+import { isSafeUrl, isYouTubeHost } from '../../convex/lib/url'
 
 interface ProductViewerProps {
   product: Product
@@ -38,16 +39,15 @@ export default function ProductViewer({ product, onBack }: ProductViewerProps) {
   const getEmbedSrc = (videoLink: string) => {
     try {
       const url = new URL(videoLink)
-      if (url.hostname.includes('youtube.com')) {
+      if (url.protocol !== 'https:' || !isYouTubeHost(url.hostname)) return ''
+      if (/youtube\.com$/i.test(url.hostname)) {
         // Shorts links look like youtube.com/shorts/<id>
         const shortsId = url.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)?.[1]
         if (shortsId) return `https://www.youtube.com/embed/${shortsId}`
         const videoId = url.searchParams.get('v')
-        return videoId ? `https://www.youtube.com/embed/${videoId}` : ''
+        return videoId ? `https://www.youtube.com/embed/${encodeURIComponent(videoId)}` : ''
       }
-      if (url.hostname.includes('youtu.be')) {
-        return `https://www.youtube.com/embed/${url.pathname.slice(1)}`
-      }
+      return `https://www.youtube.com/embed/${encodeURIComponent(url.pathname.slice(1))}`
     } catch {
       return ''
     }
@@ -149,7 +149,7 @@ export default function ProductViewer({ product, onBack }: ProductViewerProps) {
                           className="aspect-video w-full rounded-3xl"
                           allowFullScreen
                         />
-                      ) : (
+                      ) : isSafeUrl(videoLink) ? (
                         <a
                           href={videoLink}
                           target="_blank"
@@ -158,7 +158,7 @@ export default function ProductViewer({ product, onBack }: ProductViewerProps) {
                         >
                           View cooking video
                         </a>
-                      )}
+                      ) : null}
                     </div>
                   )
                 })

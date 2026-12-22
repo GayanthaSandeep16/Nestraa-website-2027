@@ -20,51 +20,33 @@ export default function EnquirySection() {
   const [form, setForm] = useState(emptyForm)
   const [status, setStatus] = useState<Status>('idle')
   const [errorMessage, setErrorMessage] = useState('')
-  // Hidden field that only bots fill in; FormSubmit drops submissions where it is set.
+  // Hidden field that only bots fill in.
   const [honey, setHoney] = useState('')
   const saveEnquiry = useMutation(api.enquiries.submit)
 
   const update = (field: keyof typeof emptyForm) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }))
 
-  // Emails every detail of the enquiry to the Nestraa inbox through FormSubmit (formsubmit.co).
-  // FormSubmit lists the fields as a table, in the order given here.
-  const sendEmail = async (referenceId: string | null) => {
-    const submittedAt = new Date().toLocaleString('en-GB', {
-      timeZone: 'Asia/Colombo',
-      dateStyle: 'full',
-      timeStyle: 'short'
-    })
-
-    const response = await fetch(enquiryEndpoint, {
+  // Tells the team a new enquiry arrived through FormSubmit. It never carries customer details:
+  // those stay in Convex, behind the admin login, and the email only links to the dashboard.
+  const sendAlert = async () => {
+    await fetch(enquiryEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        'Full name': form.name,
-        'Email address': form.email,
-        'Phone number': form.phone || 'Not provided',
-        'Enquiry type': form.type,
-        Message: form.message,
-        'Submitted on': `${submittedAt} (Sri Lanka time)`,
-        'Sent from page': window.location.href,
-        'Reference ID': referenceId ?? 'Not saved to database',
-        _subject: `New ${form.type} enquiry from ${form.name} - nestraa.lk`,
-        _replyto: form.email,
+        Notice: 'A new enquiry was received on the Nestraa website.',
+        'Open the dashboard': `${window.location.origin}/admin`,
+        _subject: 'New enquiry on Nestraa',
         _template: 'table',
-        _captcha: 'false',
-        _honey: honey
+        _captcha: 'false'
       })
     })
-    const result = (await response.json().catch(() => ({}))) as { success?: string | boolean; message?: string }
-    if (!response.ok || String(result.success) !== 'true') {
-      throw new Error(result.message || 'The enquiry could not be sent.')
-    }
   }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (status === 'sending') return
-    // Bots fill the hidden field; pretend it worked without saving or emailing anything.
+    // Bots fill the hidden field; pretend it worked without saving anything.
     if (honey) {
       setStatus('sent')
       return
@@ -72,10 +54,8 @@ export default function EnquirySection() {
     setStatus('sending')
     setErrorMessage('')
 
-    // Save to Convex first so the email can include the record's reference ID.
-    let referenceId: string | null = null
     try {
-      referenceId = await saveEnquiry({
+      await saveEnquiry({
         name: form.name,
         email: form.email,
         phone: form.phone || undefined,
@@ -83,26 +63,16 @@ export default function EnquirySection() {
         message: form.message
       })
     } catch (error) {
-      console.error('Saving enquiry to Convex failed:', error)
-    }
-
-    let emailError: unknown = null
-    try {
-      await sendEmail(referenceId)
-    } catch (error) {
-      emailError = error
-      console.error('Enquiry email failed:', error)
-    }
-
-    // Either one reaching us is enough; the visitor only sees an error if both failed.
-    if (referenceId || !emailError) {
-      setStatus('sent')
-      setForm(emptyForm)
+      console.error('Saving enquiry failed:', error)
+      setErrorMessage('The enquiry could not be sent. Please try again later or contact us directly.')
+      setStatus('error')
       return
     }
 
-    setErrorMessage(emailError instanceof Error ? emailError.message : 'The enquiry could not be sent.')
-    setStatus('error')
+    // The enquiry is saved, so a failed alert email is not shown to the visitor.
+    sendAlert().catch((error) => console.error('Enquiry alert failed:', error))
+    setStatus('sent')
+    setForm(emptyForm)
   }
 
   return (

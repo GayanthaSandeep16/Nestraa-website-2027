@@ -1,6 +1,7 @@
 import { ConvexError, v } from 'convex/values'
 import { mutation, query, type MutationCtx } from './_generated/server'
 import { requireAdmin } from './lib/auth'
+import { cleanUrl } from './lib/url'
 
 export const defaultLiveItems = [
   'Pure Ceylon Spices',
@@ -70,13 +71,15 @@ export const updatePromo = mutation({
     if (args.promo.enabled && !args.promo.imageUrl) {
       throw new ConvexError('Upload a promotion image before turning the popup on.')
     }
+    const imageUrl = cleanUrl(args.promo.imageUrl ?? '', 'The promotion image')
+    const linkUrl = cleanUrl(args.promo.linkUrl ?? '', 'The promotion link')
     const home = await getOrCreateHome(ctx)
     await ctx.db.patch('siteSettings', home._id, {
       promo: {
         enabled: args.promo.enabled,
-        imageUrl: args.promo.imageUrl || undefined,
+        imageUrl: imageUrl || undefined,
         title: args.promo.title?.trim() || undefined,
-        linkUrl: args.promo.linkUrl?.trim() || undefined
+        linkUrl: linkUrl || undefined
       }
     })
     return null

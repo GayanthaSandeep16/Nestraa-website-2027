@@ -71,6 +71,9 @@ export default defineSchema({
     status: v.union(v.literal('new'), v.literal('contacted'), v.literal('closed'))
   }).index('by_status', ['status']),
 
+  // One row per admin login attempt, used to lock logins after repeated failures. Cleared on a successful login.
+  loginAttempts: defineTable({}),
+
   // Logged-in admin sessions. The token is a random secret handed to the browser at login.
   adminSessions: defineTable({
     token: v.string(),

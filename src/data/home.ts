@@ -63,9 +63,11 @@ export const cookingVideos = [
   { id: 'spice-storage', title: 'Spice Storage Tips' }
 ]
 
-// Enquiries are delivered to contactInfo.email by FormSubmit (https://formsubmit.co).
-// The first enquiry sends an activation email to that inbox; click "Activate Form" once.
-// After activating, FormSubmit also gives a random alias you can use here instead of the address.
+// New-enquiry alerts (no customer details, only a link to /admin) are emailed to contactInfo.email by
+// FormSubmit (https://formsubmit.co). The first alert sends an activation email; click "Activate Form" once.
+// After activating, replace the address below with the random alias FormSubmit gives you, so the
+// address is not public.
 export const enquiryEndpoint = `https://formsubmit.co/ajax/${contactInfo.email}`
 
-export const enquiryTypes = ['Retail', 'Wholesale', 'Hotel / Restaurant', 'Export', 'Other']
+// Shared with the server, which rejects any other type.
+export { enquiryTypes } from '../../convex/lib/enquiryTypes'

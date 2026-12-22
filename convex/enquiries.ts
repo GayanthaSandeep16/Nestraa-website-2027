@@ -2,7 +2,12 @@ import { mutation, query } from './_generated/server'
 import { requireAdmin } from './lib/auth'
 import { v } from 'convex/values'
 
-const limits = { name: 120, email: 200, phone: 40, type: 60, message: 5000 }
+import { enquiryTypes } from './lib/enquiryTypes'
+
+const RATE_WINDOW_MS = 60 * 60 * 1000
+const MAX_PER_WINDOW = 60
+
+const limits ={ name: 120, email: 200, phone: 40, type: 60, message: 5000 }
 
 function clean(value: string, field: keyof typeof limits) {
   const trimmed = value.trim()
@@ -24,6 +29,17 @@ export const submit = mutation({
     message: v.string()
   },
   handler: async (ctx, args) => {
+    // ponytail: one site-wide cap, so a flood can also block real visitors for up to an hour
+    // (the form still emails the enquiry as a fallback). Per-IP limits would need an action/HTTP route.
+    const since = Date.now() - RATE_WINDOW_MS
+    const recent = await ctx.db
+      .query('enquiries')
+      .withIndex('by_creation_time',(q) => q.gt('_creationTime', since))
+      .take(MAX_PER_WINDOW)
+    if (recent.length >= MAX_PER_WINDOW) {
+      throw new Error('We are receiving a lot of enquiries right now. Please try again later or call us.')
+    }
+
     const name = clean(args.name, 'name')
     const email = clean(args.email, 'email')
     const phone = args.phone ? clean(args.phone, 'phone') : ''
@@ -32,6 +48,8 @@ export const submit = mutation({
 
     if (!name || !message) throw new Error('Name and enquiry are required.')
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please enter a valid email address.')
+    if (phone && !/^[+\d\s()-]{5,40}$/.test(phone)) throw new Error('Please enter a valid phone number.')
+    if (!enquiryTypes.includes(type)) throw new Error('Please choose an enquiry type.')
 
     return await ctx.db.insert('enquiries', {
       name,

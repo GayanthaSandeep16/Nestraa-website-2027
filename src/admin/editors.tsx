@@ -166,7 +166,9 @@ function useImageUploader() {
       const response = await fetch(uploadUrl, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob })
       if (!response.ok) throw new Error('Upload failed. Please try again.')
       const { storageId } = (await response.json()) as { storageId: Id<'_storage'> }
-      return await getUploadedUrl({ token, storageId })
+      const url = await getUploadedUrl({ token, storageId })
+      if (!url) throw new Error('Please upload a JPG, PNG, WebP or GIF image under 5 MB.')
+      return url
     } catch (error) {
       if (isUnauthorized(error)) logout()
       throw new Error(errorMessage(error))
@@ -257,7 +259,7 @@ export function ImageUpload({ value, onChange, square = false, maxSize = 1600, l
         <input
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value || undefined)}
-          placeholder="https://... or /assets/images/products/chili.webp"
+          placeholder="https://..."
           className={`${inputClass} mt-2`}
         />
       ) : null}

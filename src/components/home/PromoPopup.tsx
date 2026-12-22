@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { setScrollLocked } from '../../lib/smoothScroll'
+import { isSafeUrl } from '../../../convex/lib/url'
 
 interface PromoPopupProps {
   promo: { enabled: boolean; imageUrl?: string; title?: string; linkUrl?: string }
@@ -83,7 +84,7 @@ export default function PromoPopup({ promo }: PromoPopupProps) {
         </button>
 
         <div className="overflow-hidden rounded-[1.75rem] border border-white/15 bg-forest-900 p-2 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)]">
-          {promo.linkUrl ? (
+          {promo.linkUrl && isSafeUrl(promo.linkUrl) ? (
             <a href={promo.linkUrl} onClick={close} aria-label={promo.title || 'Open promotion'}>
               {image}
             </a>

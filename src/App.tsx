@@ -9,7 +9,7 @@ import ShopProduct from './pages/ShopProduct'
 import ProductViewer from './pages/ProductViewer'
 import Footer from './components/Footer'
 import AdminApp from './admin/AdminApp'
-import { initialProducts, type Product } from './data/products'
+import type { Product } from './data/products'
 import { scrollToTop } from './lib/smoothScroll'
 import { useRoute, type Page } from './lib/router'
 
@@ -24,11 +24,10 @@ export default function App() {
     scrollToTop()
   }, [activePage, selectedProductSlug])
 
-  // Products are managed in the admin dashboard and stored in Convex.
-  // The built-in list is only shown for a moment while they load.
+  // Products and their photos are managed in the admin dashboard and stored in Convex.
   const remoteProducts = useQuery(api.products.list)
   const loading = remoteProducts === undefined
-  const products: Product[] = remoteProducts ?? initialProducts
+  const products: Product[] = remoteProducts ?? []
 
   const viewProduct = (slug: string) => {
     setSelectedProductSlug(slug)
@@ -70,8 +69,10 @@ export default function App() {
         )
       }
       case 'shop':
+        if (loading) return <PageLoading />
         return <Shop products={products} onOpenProduct={openShopProduct} />
       case 'ourproduct':
+        if (loading) return <PageLoading />
         return (
           <OurProduct products={products} onViewProduct={viewProduct} search={search} onSearchChange={replaceSearch} />
         )

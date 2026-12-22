@@ -187,6 +187,7 @@ function Dashboard({ onExit, onLogout }: { onExit: () => void; onLogout: () => v
 
 function LoginScreen({ onLogin, onExit }: { onLogin: (token: string) => void; onExit: () => void }) {
   const login = useAction(api.adminAuth.login)
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
@@ -194,11 +195,11 @@ function LoginScreen({ onLogin, onExit }: { onLogin: (token: string) => void; on
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (checking || !password) return
+    if (checking || !username || !password) return
     setChecking(true)
     setError('')
     try {
-      onLogin(await login({ password }))
+      onLogin(await login({ username, password }))
     } catch (err) {
       setError(errorMessage(err))
       setPassword('')
@@ -213,10 +214,26 @@ function LoginScreen({ onLogin, onExit }: { onLogin: (token: string) => void; on
         <div className="mb-8 text-center">
           <img src="/assets/Logo/Nestraa-logo.png" alt="Nestraa" className="mx-auto h-14 w-auto" />
           <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900">Admin Dashboard</h1>
-          <p className="mt-1.5 text-sm text-slate-500">Enter the admin password to continue.</p>
+          <p className="mt-1.5 text-sm text-slate-500">Enter your admin username and password to continue.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <label htmlFor="admin-username" className="mb-1.5 block text-sm font-medium text-slate-700">
+            Username
+          </label>
+          <input
+            id="admin-username"
+            type="text"
+            value={username}
+            onChange={(e) => {
+              setUsername(e.target.value)
+              setError('')
+            }}
+            autoFocus
+            autoComplete="username"
+            placeholder="Enter username"
+            className="mb-4 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-forest-600 focus:ring-4 focus:ring-forest-600/10"
+          />
           <label htmlFor="admin-password" className="mb-1.5 block text-sm font-medium text-slate-700">
             Password
           </label>
@@ -229,7 +246,6 @@ function LoginScreen({ onLogin, onExit }: { onLogin: (token: string) => void; on
                 setPassword(e.target.value)
                 setError('')
               }}
-              autoFocus
               autoComplete="current-password"
               placeholder="Enter password"
               aria-invalid={Boolean(error)}
@@ -251,7 +267,7 @@ function LoginScreen({ onLogin, onExit }: { onLogin: (token: string) => void; on
             </p>
           ) : null}
 
-          <Button type="submit" className="mt-5 w-full" disabled={checking || !password}>
+          <Button type="submit" className="mt-5 w-full" disabled={checking || !username || !password}>
             {checking ? <Spinner className="h-4 w-4 border-white/30 border-t-white" /> : null}
             {checking ? 'Checking...' : 'Log in'}
           </Button>

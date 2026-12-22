@@ -1,5 +1,6 @@
 import { ConvexError, v, type Infer } from 'convex/values'
 import type { Doc } from '../_generated/dataModel'
+import { cleanUrl } from './url'
 
 export const categoryValidator = v.union(v.literal('Spices'), v.literal('Food'), v.literal('Herbal'))
 export type Category = Infer<typeof categoryValidator>
@@ -122,7 +123,7 @@ export function cleanProductInput(input: ProductInput): ProductInput {
     ...input,
     slug: normalizeSlug(input.slug || input.name),
     name: input.name.trim(),
-    image: input.image.trim(),
+    image: cleanUrl(input.image, 'The product image'),
     heroTitle: input.heroTitle.trim(),
     shortDescription: input.shortDescription.trim(),
     descriptionTitle: input.descriptionTitle.trim(),
@@ -133,8 +134,8 @@ export function cleanProductInput(input: ProductInput): ProductInput {
     storage: clean(input.storage),
     nutrition: clean(input.nutrition),
     proTip: clean(input.proTip),
-    gallery: clean(input.gallery),
-    cookingVideos: clean(input.cookingVideos),
+    gallery: clean(input.gallery).map((url) => cleanUrl(url, 'Gallery image links')),
+    cookingVideos: clean(input.cookingVideos).map((url) => cleanUrl(url, 'Cooking video links')),
     recipes: clean(input.recipes)
   }
 }
