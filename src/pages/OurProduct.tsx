@@ -108,7 +108,7 @@ export default function OurProduct({ products, onViewProduct, onBuy, search = ''
             {filteredProducts.map((product) => (
               <article
                 key={product.slug}
-                className="group overflow-hidden rounded-[1.75rem] border border-white/10 bg-forest-700 transition duration-500 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]"
+                className="group flex flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-forest-700 transition duration-500 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-forest-950">
                   <img
@@ -137,17 +137,11 @@ export default function OurProduct({ products, onViewProduct, onBuy, search = ''
                   ) : null}
                 </div>
 
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <h2 className="font-serif text-xl leading-snug text-white">{product.name}</h2>
-                    {product.price ? (
-                      <span className="shrink-0 pt-0.5 text-sm font-bold text-gold">
-                        LKR {product.price.toLocaleString()}
-                      </span>
-                    ) : null}
-                  </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h2 className="font-serif text-xl leading-snug text-white">{product.name}</h2>
+                  {product.price ? <p className="mt-1 text-sm font-bold text-gold">LKR {product.price.toLocaleString()}</p> : null}
 
-                  <div className="mt-5 flex gap-2">
+                  <div className="mt-auto flex gap-2 pt-5">
                     {product.inShop !== false ? (
                       <button
                         type="button"

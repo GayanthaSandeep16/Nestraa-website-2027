@@ -31,6 +31,10 @@ async function checkRateLimit(ctx: MutationCtx) {
   }
 }
 
+function checkEmail(email: string) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please enter a valid email address.')
+}
+
 function checkPhone(phone: string) {
   if (!/^[+\d\s()-]{5,40}$/.test(phone)) throw new Error('Please enter a valid phone number.')
 }
@@ -56,7 +60,7 @@ export const submit = mutation({
     const message = clean(args.message, 'message')
 
     if (!name || !message) throw new Error('Name and enquiry are required.')
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please enter a valid email address.')
+    checkEmail(email)
     if (phone) checkPhone(phone)
     if (!enquiryTypes.includes(type)) throw new Error('Please choose an enquiry type.')
 
@@ -79,6 +83,7 @@ export const order = mutation({
     size: v.optional(v.string()),
     quantity: v.number(),
     name: v.string(),
+    email: v.string(),
     phone: v.string(),
     address: v.string()
   },
@@ -86,9 +91,11 @@ export const order = mutation({
     await checkRateLimit(ctx)
 
     const name = clean(args.name, 'name')
+    const email = clean(args.email, 'email')
     const phone = clean(args.phone, 'phone')
     const address = clean(args.address, 'address')
     if (!name || !address) throw new Error('Name and delivery address are required.')
+    checkEmail(email)
     checkPhone(phone)
     if (!Number.isInteger(args.quantity) || args.quantity < 1 || args.quantity > 50) {
       throw new Error('Please choose a quantity from 1 to 50.')
@@ -111,6 +118,7 @@ export const order = mutation({
 
     await ctx.db.insert('enquiries', {
       name,
+      email,
       phone,
       type: 'Order',
       message: [...lines, 'Payment: Cash on delivery', `Deliver to: ${address}`].join('\n'),

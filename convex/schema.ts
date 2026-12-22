@@ -62,7 +62,7 @@ export default defineSchema({
     whatsapp: v.optional(v.string())
   }).index('by_key', ['key']),
 
-  // Enquiries from the home page form, and cash-on-delivery orders from the shop (no email).
+  // Enquiries from the home page form, and cash-on-delivery orders from the shop.
   enquiries: defineTable({
     name: v.string(),
     email: v.optional(v.string()),

@@ -30,7 +30,7 @@ export default function OrderDialog({ slug, name, variant, quantity, onClose }: 
     const field = (key: string) => String(data.get(key) ?? '')
     setStatus('sending')
     try {
-      await placeOrder({ slug, size: variant?.size, quantity, name: field('name'), phone: field('phone'), address: field('address') })
+      await placeOrder({ slug, size: variant?.size, quantity, name: field('name'), email: field('email'), phone: field('phone'), address: field('address') })
     } catch (error) {
       console.error('Placing order failed:', error)
       setStatus('error')
@@ -70,6 +70,10 @@ export default function OrderDialog({ slug, name, variant, quantity, onClose }: 
           <label className="block text-sm font-semibold">
             Full name
             <input name="name" required maxLength={120} autoComplete="name" className="input-style mt-1" />
+          </label>
+          <label className="block text-sm font-semibold">
+            Email address
+            <input name="email" type="email" required maxLength={200} autoComplete="email" className="input-style mt-1" />
           </label>
           <label className="block text-sm font-semibold">
             Phone number
