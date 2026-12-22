@@ -58,13 +58,14 @@ export default defineSchema({
     key: v.literal('shop'),
     title: v.string(),
     subtitle: v.string(),
-    whatsapp: v.string()
+    // No longer used; kept so settings saved earlier still pass validation.
+    whatsapp: v.optional(v.string())
   }).index('by_key', ['key']),
 
-  // Enquiries submitted from the home page form.
+  // Enquiries from the home page form, and cash-on-delivery orders from the shop (no email).
   enquiries: defineTable({
     name: v.string(),
-    email: v.string(),
+    email: v.optional(v.string()),
     phone: v.optional(v.string()),
     type: v.string(),
     message: v.string(),

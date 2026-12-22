@@ -1,5 +1,6 @@
-import { mutation, query } from './_generated/server'
+import { mutation, query, type MutationCtx } from './_generated/server'
 import { requireAdmin } from './lib/auth'
+import { toPublicProduct } from './lib/products'
 import { v } from 'convex/values'
 
 import { enquiryTypes } from './lib/enquiryTypes'
@@ -7,7 +8,7 @@ import { enquiryTypes } from './lib/enquiryTypes'
 const RATE_WINDOW_MS = 60 * 60 * 1000
 const MAX_PER_WINDOW = 60
 
-const limits ={ name: 120, email: 200, phone: 40, type: 60, message: 5000 }
+const limits = { name: 120, email: 200, phone: 40, type: 60, message: 5000, address: 500 }
 
 function clean(value: string, field: keyof typeof limits) {
   const trimmed = value.trim()
@@ -15,6 +16,23 @@ function clean(value: string, field: keyof typeof limits) {
     throw new Error(`${field} is too long (max ${limits[field]} characters).`)
   }
   return trimmed
+}
+
+async function checkRateLimit(ctx: MutationCtx) {
+  // ponytail: one site-wide cap, so a flood can also block real visitors for up to an hour
+  // (the form still emails the enquiry as a fallback). Per-IP limits would need an action/HTTP route.
+  const since = Date.now() - RATE_WINDOW_MS
+  const recent = await ctx.db
+    .query('enquiries')
+    .withIndex('by_creation_time',(q) => q.gt('_creationTime', since))
+    .take(MAX_PER_WINDOW)
+  if (recent.length >= MAX_PER_WINDOW) {
+    throw new Error('We are receiving a lot of enquiries right now. Please try again later or call us.')
+  }
+}
+
+function checkPhone(phone: string) {
+  if (!/^[+\d\s()-]{5,40}$/.test(phone)) throw new Error('Please enter a valid phone number.')
 }
 
 // Saves an enquiry from the website form. This is public so the site can call it
@@ -29,16 +47,7 @@ export const submit = mutation({
     message: v.string()
   },
   handler: async (ctx, args) => {
-    // ponytail: one site-wide cap, so a flood can also block real visitors for up to an hour
-    // (the form still emails the enquiry as a fallback). Per-IP limits would need an action/HTTP route.
-    const since = Date.now() - RATE_WINDOW_MS
-    const recent = await ctx.db
-      .query('enquiries')
-      .withIndex('by_creation_time',(q) => q.gt('_creationTime', since))
-      .take(MAX_PER_WINDOW)
-    if (recent.length >= MAX_PER_WINDOW) {
-      throw new Error('We are receiving a lot of enquiries right now. Please try again later or call us.')
-    }
+    await checkRateLimit(ctx)
 
     const name = clean(args.name, 'name')
     const email = clean(args.email, 'email')
@@ -48,7 +57,7 @@ export const submit = mutation({
 
     if (!name || !message) throw new Error('Name and enquiry are required.')
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please enter a valid email address.')
-    if (phone && !/^[+\d\s()-]{5,40}$/.test(phone)) throw new Error('Please enter a valid phone number.')
+    if (phone) checkPhone(phone)
     if (!enquiryTypes.includes(type)) throw new Error('Please choose an enquiry type.')
 
     return await ctx.db.insert('enquiries', {
@@ -59,6 +68,55 @@ export const submit = mutation({
       message,
       status: 'new'
     })
+  }
+})
+
+// A cash-on-delivery order from the shop. It is saved as an enquiry of type "Order" for the team
+// to call back. Public like `submit`; the price comes from the product, never from the browser.
+export const order = mutation({
+  args: {
+    slug: v.string(),
+    size: v.optional(v.string()),
+    quantity: v.number(),
+    name: v.string(),
+    phone: v.string(),
+    address: v.string()
+  },
+  handler: async (ctx, args) => {
+    await checkRateLimit(ctx)
+
+    const name = clean(args.name, 'name')
+    const phone = clean(args.phone, 'phone')
+    const address = clean(args.address, 'address')
+    if (!name || !address) throw new Error('Name and delivery address are required.')
+    checkPhone(phone)
+    if (!Number.isInteger(args.quantity) || args.quantity < 1 || args.quantity > 50) {
+      throw new Error('Please choose a quantity from 1 to 50.')
+    }
+
+    const doc = await ctx.db
+      .query('products')
+      .withIndex('by_slug', (q) => q.eq('slug', args.slug))
+      .first()
+    const product = doc ? toPublicProduct(doc) : null
+    if (!product || !product.isPublished || !product.inShop) throw new Error('This product is not available.')
+
+    // Products without pack sizes have no price yet: the team quotes it on the call.
+    let lines = [`${product.name} x ${args.quantity}`, 'Price: to be confirmed']
+    if (product.variants.length) {
+      const variant = product.variants.find((item) => item.size === args.size)
+      if (!variant?.inStock) throw new Error('This size is out of stock.')
+      lines = [`${product.name} - ${variant.size} x ${args.quantity}`, `Total: LKR ${variant.price * args.quantity}`]
+    }
+
+    await ctx.db.insert('enquiries', {
+      name,
+      phone,
+      type: 'Order',
+      message: [...lines, 'Payment: Cash on delivery', `Deliver to: ${address}`].join('\n'),
+      status: 'new'
+    })
+    return null
   }
 })
 

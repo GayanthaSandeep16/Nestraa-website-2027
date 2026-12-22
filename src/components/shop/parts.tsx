@@ -53,45 +53,50 @@ export function ShopCard({ product, onBuy, tone = 'dark' }: { product: Product; 
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-[1.75rem] border transition duration-500 hover:-translate-y-1.5 hover:border-gold/50 ${
+      className={`group flex flex-col overflow-hidden rounded-2xl border sm:rounded-[1.75rem] transition duration-500 hover:-translate-y-1.5 hover:border-gold/50 ${
         light
           ? 'border-forest-900/10 bg-white shadow-[0_10px_30px_-18px_rgba(6,47,34,0.35)] hover:shadow-[0_30px_60px_-25px_rgba(6,47,34,0.45)]'
           : 'border-white/10 bg-forest-700 hover:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]'
       }`}
     >
-      <button type="button" onClick={onBuy} className={`relative block aspect-[4/3] overflow-hidden ${light ? 'bg-cream' : 'bg-forest-950'}`} aria-label={`Open ${product.name}`}>
+      <button type="button" onClick={onBuy} className={`relative block aspect-square overflow-hidden sm:aspect-[4/3] ${light ? 'bg-cream' : 'bg-forest-950'}`} aria-label={`Open ${product.name}`}>
         <ProductImage src={product.image} alt={product.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-        <span className="absolute left-4 top-4 rounded-full bg-forest-950/85 px-3 py-1 text-xs font-semibold text-gold-light">{product.category}</span>
+        <span className="absolute left-4 top-4 hidden sm:inline rounded-full bg-forest-950/85 px-3 py-1 text-xs font-semibold text-gold-light">{product.category}</span>
         {product.isPremium || product.discountActive ? (
-          <span className="absolute right-4 top-4 rounded-full bg-gold px-3 py-1 text-xs font-bold text-forest-950">
+          <span className="absolute right-2 top-2 sm:right-4 sm:top-4 rounded-full bg-gold px-3 py-1 text-xs font-bold text-forest-950">
             {product.discountActive ? product.discountLabel || 'Discount' : 'Premium'}
           </span>
         ) : null}
       </button>
 
-      <div className="flex flex-1 flex-col p-5">
-        <h2 className={`font-serif text-xl leading-snug ${light ? 'text-forest-900' : 'text-white'}`}>{product.name}</h2>
+      <div className="flex flex-1 flex-col p-3 sm:p-5">
+        <h2 className={`font-serif text-base leading-snug sm:text-xl ${light ? 'text-forest-900' : 'text-white'}`}>{product.name}</h2>
 
-        <div className="mt-3 flex items-end justify-between gap-3">
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-2 sm:mt-3 sm:gap-3">
           {variant ? (
             <div>
               <p className={`text-xs ${light ? 'text-forest-900/50' : 'text-white/50'}`}>
                 {sizeCount > 1 ? 'From ' : ''}
                 {variant.size}
               </p>
-              <p className={`text-lg font-bold ${light ? 'text-gold-dark' : 'text-gold'}`}>{formatPrice(variant.price)}</p>
+              <p className={`whitespace-nowrap text-lg font-bold ${light ? 'text-gold-dark' : 'text-gold'}`}>{formatPrice(variant.price)}</p>
             </div>
           ) : (
             <p className={`text-sm ${light ? 'text-forest-900/55' : 'text-white/55'}`}>Price on request</p>
           )}
-          {sizeCount ? <Availability inStock={available} tone={tone} /> : null}
+          {/* On phones only "Out of stock" is worth the space */}
+          {sizeCount ? (
+            <span className={available ? 'max-sm:hidden' : ''}>
+              <Availability inStock={available} tone={tone} />
+            </span>
+          ) : null}
         </div>
 
-        <div className="mt-auto pt-5">
+        <div className="mt-auto pt-3 sm:pt-5">
           <button
             type="button"
             onClick={onBuy}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-bold text-forest-950 transition hover:bg-gold-light"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-5 min-h-11 py-2.5 sm:py-3 text-sm font-bold text-forest-950 transition hover:bg-gold-light"
           >
             Buy
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

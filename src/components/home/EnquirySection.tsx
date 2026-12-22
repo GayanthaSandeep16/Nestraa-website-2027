@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useMutation } from 'convex/react'
 import { api } from '../../../convex/_generated/api'
-import { contactInfo, enquiryEndpoint, enquiryTypes } from '../../data/home'
+import { contactInfo, enquiryTypes } from '../../data/home'
+import { sendAlert } from '../../lib/alert'
 import Reveal from '../Reveal'
 import SectionTitle from './SectionTitle'
 import { ArrowIcon, MailIcon, PhoneIcon, PinIcon } from './icons'
@@ -26,22 +27,6 @@ export default function EnquirySection() {
 
   const update = (field: keyof typeof emptyForm) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }))
-
-  // Tells the team a new enquiry arrived through FormSubmit. It never carries customer details:
-  // those stay in Convex, behind the admin login, and the email only links to the dashboard.
-  const sendAlert = async () => {
-    await fetch(enquiryEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        Notice: 'A new enquiry was received on the Nestraa website.',
-        'Open the dashboard': `${window.location.origin}/admin`,
-        _subject: 'New enquiry on Nestraa',
-        _template: 'table',
-        _captcha: 'false'
-      })
-    })
-  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()

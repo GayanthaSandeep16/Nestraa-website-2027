@@ -42,7 +42,7 @@ export default function EnquiriesPage() {
 
   return (
     <div>
-      <PageHeader title="Enquiries" description="Messages sent from the enquiry form on the home page. Newest first." />
+      <PageHeader title="Enquiries" description="Shop orders (cash on delivery) and messages from the enquiry form. Newest first." />
 
       <div className="mb-4 flex flex-wrap gap-1.5 rounded-xl bg-slate-100 p-1 sm:inline-flex">
         {filters.map((filter) => (
@@ -98,13 +98,17 @@ export default function EnquiriesPage() {
               <p className="mt-4 whitespace-pre-line rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">{enquiry.message}</p>
 
               <div className="mt-4 flex flex-wrap gap-2 text-sm">
-                <a
-                  href={`mailto:${enquiry.email}?subject=${encodeURIComponent(`Re: Your ${enquiry.type} enquiry - Nestraa`)}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-forest-900 px-3 py-1.5 font-semibold text-white hover:bg-forest-800"
-                >
-                  Reply by email
-                </a>
-                <span className="inline-flex items-center rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600">{enquiry.email}</span>
+                {enquiry.email ? (
+                  <>
+                    <a
+                      href={`mailto:${enquiry.email}?subject=${encodeURIComponent(`Re: Your ${enquiry.type} enquiry - Nestraa`)}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-forest-900 px-3 py-1.5 font-semibold text-white hover:bg-forest-800"
+                    >
+                      Reply by email
+                    </a>
+                    <span className="inline-flex items-center rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600">{enquiry.email}</span>
+                  </>
+                ) : null}
                 {enquiry.phone ? (
                   <a href={`tel:${enquiry.phone.replace(/\s/g, '')}`} className="inline-flex items-center rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">
                     Call {enquiry.phone}

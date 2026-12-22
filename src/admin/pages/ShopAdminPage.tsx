@@ -292,7 +292,7 @@ function PricingEditor({ product, onDirtyChange, onSaved, onCancel, onError }: {
 }
 
 function ShopSettingsCard({ settings, onSaved, onError }: {
-  settings: { title: string; subtitle: string; whatsapp: string }
+  settings: { title: string; subtitle: string }
   onSaved: () => void
   onError: (e: unknown) => void
 }) {
@@ -317,7 +317,7 @@ function ShopSettingsCard({ settings, onSaved, onError }: {
   return (
     <Card
       title="Shop page"
-      description="The heading at the top of the Shop page and the WhatsApp number that receives orders."
+      description="The heading at the top of the Shop page."
       actions={
         <Button onClick={() => void save()} disabled={saving || !changed}>
           {saving ? 'Saving...' : 'Save'}
@@ -327,9 +327,6 @@ function ShopSettingsCard({ settings, onSaved, onError }: {
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Heading">
           <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inputClass} />
-        </Field>
-        <Field label="WhatsApp number for orders" hint="With the country code, e.g. +94 77 123 4567.">
-          <input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} inputMode="tel" className={inputClass} />
         </Field>
         <Field label="Text under the heading" className="md:col-span-2">
           <textarea value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} rows={2} className={`${inputClass} resize-y`} />

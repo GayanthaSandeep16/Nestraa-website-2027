@@ -50,7 +50,7 @@ export default function App() {
         if (!product) {
           return loading ? <PageLoading /> : <ProductNotFound onBack={() => setActivePage('ourproduct')} />
         }
-        return <ProductViewer product={product} onBack={() => setActivePage('ourproduct')} />
+        return <ProductViewer product={product} onBack={() => setActivePage('ourproduct')} onBuy={openShopProduct} />
       }
       case 'shopitem': {
         const product = products.find((item) => item.slug === selectedProductSlug)
@@ -74,7 +74,7 @@ export default function App() {
       case 'ourproduct':
         if (loading) return <PageLoading />
         return (
-          <OurProduct products={products} onViewProduct={viewProduct} search={search} onSearchChange={replaceSearch} />
+          <OurProduct products={products} onViewProduct={viewProduct} onBuy={openShopProduct} search={search} onSearchChange={replaceSearch} />
         )
       case 'home':
       default:

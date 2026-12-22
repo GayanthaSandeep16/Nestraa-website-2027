@@ -86,7 +86,7 @@ export default function Navbar({ activePage, onNavigate, solid = false }: Navbar
           onClick={() => setMenuOpen((open) => !open)}
           aria-label="Toggle menu"
           aria-expanded={menuOpen}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white md:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white md:hidden"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}

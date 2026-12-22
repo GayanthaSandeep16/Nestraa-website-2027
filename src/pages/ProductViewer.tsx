@@ -5,6 +5,7 @@ import { isSafeUrl, isYouTubeHost } from '../../convex/lib/url'
 interface ProductViewerProps {
   product: Product
   onBack?: () => void
+  onBuy: (slug: string) => void
 }
 
 type TabKey =
@@ -26,7 +27,7 @@ const tabs: TabKey[] = [
   'Cooking',
 ]
 
-export default function ProductViewer({ product, onBack }: ProductViewerProps) {
+export default function ProductViewer({ product, onBack, onBuy }: ProductViewerProps) {
   const [activeTab, setActiveTab] = useState<TabKey>('Description')
 
   const tabId = (tab: string) => tab.toLowerCase().replaceAll(' ', '-').replaceAll('&', '')
@@ -245,6 +246,16 @@ export default function ProductViewer({ product, onBack }: ProductViewerProps) {
                 </span>
               ))}
             </div>
+
+            {product.inShop !== false ? (
+              <button
+                type="button"
+                onClick={() => onBuy(product.slug)}
+                className="mt-8 w-full rounded-full bg-[#D4A017] px-8 py-4 text-sm font-bold text-forest-950 transition hover:bg-gold-light sm:w-auto"
+              >
+                Buy now · Cash on delivery
+              </button>
+            ) : null}
           </div>
 
           <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/10 p-4 shadow-2xl shadow-black/30 backdrop-blur-xl">

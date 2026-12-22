@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { setScrollLocked } from '../../lib/smoothScroll'
 import { ProductImage } from './parts'
 
@@ -133,7 +134,7 @@ function ArrowButton({ direction, onClick, large = false }: { direction: 'prev' 
       onPointerDown={(e) => e.stopPropagation()}
       className={`absolute top-1/2 flex -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-forest-900 shadow-xl transition hover:scale-105 hover:bg-gold ${
         direction === 'prev' ? 'left-3' : 'right-3'
-      } ${large ? 'h-12 w-12' : 'h-10 w-10 md:opacity-0 md:group-hover:opacity-100'}`}
+      } ${large ? 'h-12 w-12' : 'h-11 w-11 md:opacity-0 md:group-hover:opacity-100'}`}
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <path d={direction === 'prev' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'} />
@@ -165,7 +166,7 @@ function Lightbox({ images, index, alt, onChange, onClose }: {
     }
   }, [index, count, onChange, onClose])
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -221,6 +222,7 @@ function Lightbox({ images, index, alt, onChange, onClose }: {
           ))}
         </div>
       ) : null}
-    </div>
+    </div>,
+    document.body
   )
 }

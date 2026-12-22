@@ -123,7 +123,7 @@ export default function HomeSettingsPage() {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Link when clicked (optional)" hint="e.g. /products or a WhatsApp link.">
+              <Field label="Link when clicked (optional)" hint="e.g. /products or /shop.">
                 <input
                   value={promo.linkUrl ?? ''}
                   onChange={(e) => setPromo({ ...promo, linkUrl: e.target.value })}

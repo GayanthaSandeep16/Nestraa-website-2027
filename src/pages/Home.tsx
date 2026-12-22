@@ -1,3 +1,4 @@
+import { formatPrice } from '../lib/shop'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import HeroSection from '../components/home/HeroSection'
@@ -24,7 +25,7 @@ function toHomeProduct(product: Product): HomeProduct {
   return {
     name: product.name,
     slug: product.slug,
-    price: product.price ? `Rs. ${product.price.toLocaleString()}` : undefined,
+    price: product.price ? formatPrice(product.price) : undefined,
     tag: product.discountActive ? product.discountLabel || 'Offer' : product.isPremium ? 'Premium' : 'Available',
     img: product.image
   }

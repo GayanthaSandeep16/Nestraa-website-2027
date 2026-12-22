@@ -18,11 +18,12 @@ export function categorySearch(category: Category) {
 interface OurProductProps {
   products: Product[]
   onViewProduct?: (slug: string) => void
+  onBuy: (slug: string) => void
   search?: string
   onSearchChange?: (search: string) => void
 }
 
-export default function OurProduct({ products, onViewProduct, search = '', onSearchChange }: OurProductProps) {
+export default function OurProduct({ products, onViewProduct, onBuy, search = '', onSearchChange }: OurProductProps) {
   const selectedCategory = categoryFromSearch(search)
   const setSelectedCategory = (category: Category) => onSearchChange?.(categorySearch(category))
   const [searchText, setSearchText] = useState('')
@@ -146,16 +147,24 @@ export default function OurProduct({ products, onViewProduct, search = '', onSea
                     ) : null}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onViewProduct?.(product.slug)}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-bold text-forest-950 transition hover:bg-gold-light"
-                  >
-                    View Product
-                    <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
-                  </button>
+                  <div className="mt-5 flex gap-2">
+                    {product.inShop !== false ? (
+                      <button
+                        type="button"
+                        onClick={() => onBuy(product.slug)}
+                        className="flex-1 rounded-full bg-gold px-4 py-3 text-sm font-bold text-forest-950 transition hover:bg-gold-light"
+                      >
+                        Buy now
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => onViewProduct?.(product.slug)}
+                      className="flex-1 rounded-full border border-white/20 px-4 py-3 text-sm font-semibold text-white transition hover:border-gold hover:text-gold"
+                    >
+                      View details
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}

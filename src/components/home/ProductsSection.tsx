@@ -157,7 +157,10 @@ export default function ProductsSection({ products, onViewProduct, onViewAll }: 
       </Reveal>
 
       <div className="mt-6 flex flex-col items-center gap-5 px-6 text-center">
-        <p className="text-sm text-white/50">Drag to spin · Hover to pause · Click a product to view it</p>
+        <p className="text-sm text-white/50">
+          <span className="[@media(pointer:fine)]:hidden">Swipe to spin · Tap a product to view it</span>
+          <span className="hidden [@media(pointer:fine)]:inline">Drag to spin · Hover to pause · Click a product to view it</span>
+        </p>
         <button
           type="button"
           onClick={onViewAll}

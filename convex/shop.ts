@@ -5,13 +5,12 @@ import { cleanVariants, shopPricingInput } from './lib/products'
 
 export const defaultShopSettings = {
   title: 'Shop Fresh from Haldummulla',
-  subtitle: 'Choose your spices, herbs and food products, pick the pack size you need and order in a few taps.',
-  whatsapp: '+94 770 802 174'
+  subtitle: 'Choose your spices, herbs and food products, pick the pack size you need and order in a few taps.'
 }
 
-const settingsInput = v.object({ title: v.string(), subtitle: v.string(), whatsapp: v.string() })
+const settingsInput = v.object({ title: v.string(), subtitle: v.string() })
 
-// Shop page header text and the WhatsApp number that receives orders.
+// Shop page header text.
 export const getSettings = query({
   args: {},
   handler: async (ctx) => {
@@ -20,7 +19,7 @@ export const getSettings = query({
       .withIndex('by_key', (q) => q.eq('key', 'shop'))
       .unique()
     if (!settings) return defaultShopSettings
-    return { title: settings.title, subtitle: settings.subtitle, whatsapp: settings.whatsapp }
+    return { title: settings.title, subtitle: settings.subtitle }
   }
 })
 
@@ -32,12 +31,7 @@ export const updateSettings = mutation({
     await requireAdmin(ctx, args.token)
     const settings = {
       title: args.settings.title.trim() || defaultShopSettings.title,
-      subtitle: args.settings.subtitle.trim(),
-      whatsapp: args.settings.whatsapp.trim()
-    }
-    const digits = settings.whatsapp.replace(/\D/g, '')
-    if (digits.length < 9 || digits.length > 15) {
-      throw new ConvexError('Please enter the WhatsApp number with the country code, e.g. +94 77 123 4567.')
+      subtitle: args.settings.subtitle.trim()
     }
 
     const existing = await ctx.db
