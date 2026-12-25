@@ -1,6 +1,7 @@
 import { offerLabel } from '../../convex/lib/pricing'
 import { Price } from '../components/shop/parts'
 import { cardVariant } from '../lib/shop'
+import { buildPath, inApp } from '../lib/router'
 import { useMemo, useState } from 'react'
 import type { Product, ProductCategory } from '../data/products'
 
@@ -158,13 +159,13 @@ export default function OurProduct({ products, onViewProduct, onBuy, search = ''
                         Buy now
                       </button>
                     ) : null}
-                    <button
-                      type="button"
-                      onClick={() => onViewProduct?.(product.slug)}
-                      className="flex-1 rounded-full border border-white/20 px-4 py-3 text-sm font-semibold text-white transition hover:border-gold hover:text-gold"
+                    <a
+                      href={buildPath('productviewer', product.slug)}
+                      onClick={inApp(() => onViewProduct?.(product.slug))}
+                      className="flex-1 rounded-full border border-white/20 px-4 text-center py-3 text-sm font-semibold text-white transition hover:border-gold hover:text-gold"
                     >
                       View details
-                    </button>
+                    </a>
                   </div>
                 </div>
               </article>

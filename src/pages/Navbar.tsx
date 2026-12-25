@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Page } from '../lib/router'
+import { buildPath, inApp, type Page } from '../lib/router'
 import { useCart } from '../lib/cart'
 
 type NavItem = {
@@ -48,17 +48,18 @@ export default function Navbar({ activePage, onNavigate, solid = false }: Navbar
             : 'border-transparent bg-transparent'
         }`}
       >
-        <button type="button" onClick={() => navigate('home')} className="flex items-center gap-3">
+        <a href={buildPath('home')}
+            onClick={inApp(() => navigate('home'))} className="flex items-center gap-3">
           <img src="/assets/Logo/Nestraa-logo.png" alt="Nestraa Logo" className="h-10 w-auto" />
           <span className="font-serif text-xl tracking-tight text-white">Nestraa</span>
-        </button>
+        </a>
 
         <nav className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1 text-sm md:flex">
           {navItems.map((item) => (
-            <button
+            <a
               key={item.page}
-              type="button"
-              onClick={() => navigate(item.page)}
+              href={buildPath(item.page)}
+              onClick={inApp(() => navigate(item.page))}
               className={`rounded-full px-5 py-2 font-medium transition-colors duration-300 ${
                 isActive(item.page)
                   ? 'bg-gold text-forest-950 shadow-[0_6px_20px_rgba(212,160,23,0.35)]'
@@ -66,20 +67,20 @@ export default function Navbar({ activePage, onNavigate, solid = false }: Navbar
               }`}
             >
               {item.label}
-            </button>
+            </a>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
         {/* "Order Now" is only shown on the home page; a spacer keeps the menu centred elsewhere */}
         {activePage === 'home' ? (
-          <button
-            type="button"
-            onClick={() => navigate('shop')}
+          <a
+            href={buildPath('shop')}
+            onClick={inApp(() => navigate('shop'))}
             className="hidden rounded-full border border-gold/40 px-5 py-2 text-sm font-semibold text-gold-light transition hover:bg-gold hover:text-forest-950 md:inline-flex"
           >
             Order Now
-          </button>
+          </a>
         ) : (
           <span aria-hidden="true" className="hidden w-[120px] md:block" />
         )}
@@ -115,16 +116,16 @@ export default function Navbar({ activePage, onNavigate, solid = false }: Navbar
       {menuOpen ? (
         <nav className="mx-auto mt-2 max-w-7xl rounded-3xl border border-white/10 bg-forest-950/95 p-3 shadow-2xl md:hidden">
           {navItems.map((item) => (
-            <button
+            <a
               key={item.page}
-              type="button"
-              onClick={() => navigate(item.page)}
+              href={buildPath(item.page)}
+              onClick={inApp(() => navigate(item.page))}
               className={`block w-full rounded-2xl px-4 py-3 text-left text-sm font-medium transition ${
                 isActive(item.page) ? 'bg-gold text-forest-950' : 'text-white/80 hover:bg-white/5'
               }`}
             >
               {item.label}
-            </button>
+            </a>
           ))}
         </nav>
       ) : null}

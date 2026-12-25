@@ -1,3 +1,4 @@
+import { buildPath, inApp } from '../../lib/router'
 import type { Product, ProductVariant } from '../../data/products'
 import { discountPercentOf, offerLabel, salePrice } from '../../../convex/lib/pricing'
 import { cardVariant, formatPrice, isAvailable, variantsOf } from '../../lib/shop'
@@ -75,7 +76,7 @@ export function ShopCard({ product, onBuy, tone = 'dark' }: { product: Product; 
           : 'border-white/10 bg-forest-700 hover:shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]'
       }`}
     >
-      <button type="button" onClick={onBuy} className={`relative block aspect-square overflow-hidden sm:aspect-[4/3] ${light ? 'bg-cream' : 'bg-forest-950'}`} aria-label={`Open ${product.name}`}>
+      <a href={buildPath('shopitem', product.slug)} onClick={inApp(onBuy)} className={`relative block aspect-square overflow-hidden sm:aspect-[4/3] ${light ? 'bg-cream' : 'bg-forest-950'}`} aria-label={`Open ${product.name}`}>
         <ProductImage src={product.image} alt={product.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         <span className="absolute left-4 top-4 hidden sm:inline rounded-full bg-forest-950/85 px-3 py-1 text-xs font-semibold text-gold-light">{product.category}</span>
         {product.isPremium || offerLabel(product) ? (
@@ -83,7 +84,7 @@ export function ShopCard({ product, onBuy, tone = 'dark' }: { product: Product; 
             {offerLabel(product) ?? 'Premium'}
           </span>
         ) : null}
-      </button>
+      </a>
 
       <div className="flex flex-1 flex-col p-3 sm:p-5">
         <h2 className={`font-serif text-base leading-snug sm:text-xl ${light ? 'text-forest-900' : 'text-white'}`}>{product.name}</h2>

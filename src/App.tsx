@@ -12,7 +12,8 @@ import Footer from './components/Footer'
 import AdminApp from './admin/AdminApp'
 import type { Product } from './data/products'
 import { scrollToTop } from './lib/smoothScroll'
-import { useRoute, type Page } from './lib/router'
+import { applyMeta, pageMeta } from './lib/seo'
+import { buildPath, useRoute, type Page } from './lib/router'
 
 // Pages whose header runs under the floating navbar (no top padding).
 const fullBleedPages: Page[] = ['home', 'ourproduct', 'shop', 'shopitem']
@@ -29,6 +30,13 @@ export default function App() {
   const remoteProducts = useQuery(api.products.list)
   const loading = remoteProducts === undefined
   const products: Product[] = remoteProducts ?? []
+
+  // Product pages wait for the products, so they are never marked "not found" while loading.
+  useEffect(() => {
+    if (loading && (activePage === 'productviewer' || activePage === 'shopitem')) return
+    if (activePage === 'admin') return
+    applyMeta(pageMeta(buildPath(activePage, selectedProductSlug), products))
+  }, [activePage, selectedProductSlug, remoteProducts])
 
   const viewProduct = (slug: string) => {
     setSelectedProductSlug(slug)

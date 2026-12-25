@@ -25,6 +25,12 @@ export const contactInfo = {
   address: 'Manthenna, Kirawanagama, Haldummulla, Sri Lanka'
 }
 
+export const socialLinks = [
+  'https://www.facebook.com/share/1DBcWYxNts/',
+  'https://www.instagram.com/nestraa.lk',
+  'https://www.tiktok.com/@nestraa_25'
+]
+
 // Self-hosted, compressed copies of the Pixabay hero clip (no audio, 24 fps).
 // Desktop ~1.5 MB, mobile ~0.4 MB, instead of the 11–50 MB originals.
 // The poster is the first frame, shown instantly while the video loads.

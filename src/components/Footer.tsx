@@ -1,4 +1,5 @@
-import type { Page } from '../lib/router'
+import { socialLinks as profiles } from '../data/home'
+import { buildPath, inApp, type Page } from '../lib/router'
 const contactItems = [
   { label: 'Contact No', value: '+94 770 802 174' },
   { label: 'Email', value: 'info.nestraa@gmail.com' },
@@ -8,7 +9,7 @@ const contactItems = [
 const socialLinks = [
   {
     label: 'Facebook',
-    href: 'https://www.facebook.com/share/1DBcWYxNts/',
+    href: profiles[0],
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
         <path d="M13.5 20v-7h2.4l.3-2.8h-2.7V3.7c0-.8.2-1.4 1.4-1.4h1.5V.1c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.7v2.1H8v2.8h2.4v7h3.1Z" />
@@ -17,7 +18,7 @@ const socialLinks = [
   },
   {
     label: 'Instagram',
-    href: 'https://www.instagram.com/nestraa.lk?igsh=cmd2cDVxNDJhbW1x',
+    href: profiles[1],
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-[1.8]">
         <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
@@ -28,7 +29,7 @@ const socialLinks = [
   },
   {
     label: 'TikTok',
-    href: 'https://www.tiktok.com/@nestraa_25?_r=1&_t=ZS-97kFWnvm1J6',
+    href: profiles[2],
     icon: (
       <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current">
         <path d="M15.6 2h2.3c.4 2.3 1.7 3.6 4 4.3v2.7c-1.6-.2-3-.6-4.4-1.3v6.7a5.8 5.8 0 1 1-5.8-5.8c.3 0 .6 0 .8.1v2.8a3.2 3.2 0 1 0 2.2 3.1V2Z" />
@@ -100,13 +101,13 @@ export default function Footer({ onNavigate }: FooterProps) {
                   ] as const
                 ).map((link) => (
                   <li key={link.page}>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(link.page)}
+                    <a
+                      href={buildPath(link.page)}
+                      onClick={inApp(() => onNavigate(link.page))}
                       className="text-white/75 transition hover:text-gold-light"
                     >
                       {link.label}
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>

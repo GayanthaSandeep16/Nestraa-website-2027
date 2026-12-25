@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 
 export type Page = 'home' | 'ourproduct' | 'shop' | 'shopitem' | 'productviewer' | 'cart' | 'admin'
 
@@ -33,6 +33,13 @@ export function buildPath(page: Page, slug?: string) {
   if (page === 'productviewer') return slug ? `/products/${slug}` : pagePaths.ourproduct
   if (page === 'shopitem') return slug ? `/shop/${slug}` : pagePaths.shop
   return pagePaths[page]
+}
+
+// For <a href> links that navigate inside the app; new-tab clicks keep working.
+export const inApp = (go: () => void) => (event: MouseEvent) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  go()
 }
 
 // Keeps the active page, selected product and query string (e.g. ?category=spices)
