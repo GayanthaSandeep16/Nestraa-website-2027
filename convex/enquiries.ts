@@ -1,12 +1,14 @@
 import { mutation, query, type MutationCtx } from './_generated/server'
 import { requireAdmin } from './lib/auth'
 import { toPublicProduct } from './lib/products'
+import { defaultDelivery, describeRule, quoteOrder, salePrice } from './lib/pricing'
 import { v } from 'convex/values'
 
 import { enquiryTypes } from './lib/enquiryTypes'
 
 const RATE_WINDOW_MS = 60 * 60 * 1000
 const MAX_PER_WINDOW = 60
+const MAX_ITEMS = 30
 
 const limits = { name: 120, email: 200, phone: 40, type: 60, message: 5000, address: 500 }
 
@@ -75,13 +77,11 @@ export const submit = mutation({
   }
 })
 
-// A cash-on-delivery order from the shop. It is saved as an enquiry of type "Order" for the team
-// to call back. Public like `submit`; the price comes from the product, never from the browser.
+// A cash-on-delivery order from the shop cart. It is saved as an enquiry of type "Order" for the
+// team to call back. Public like `submit`; prices and delivery come from the database, never from the browser.
 export const order = mutation({
   args: {
-    slug: v.string(),
-    size: v.optional(v.string()),
-    quantity: v.number(),
+    items: v.array(v.object({ slug: v.string(), size: v.optional(v.string()), quantity: v.number() })),
     name: v.string(),
     email: v.string(),
     phone: v.string(),
@@ -97,31 +97,64 @@ export const order = mutation({
     if (!name || !address) throw new Error('Name and delivery address are required.')
     checkEmail(email)
     checkPhone(phone)
-    if (!Number.isInteger(args.quantity) || args.quantity < 1 || args.quantity > 50) {
-      throw new Error('Please choose a quantity from 1 to 50.')
+    if (!args.items.length || args.items.length > MAX_ITEMS) throw new Error(`Please order 1 to ${MAX_ITEMS} items at a time.`)
+
+    const lines = []
+    for (const item of args.items) {
+      if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 50) {
+        throw new Error('Please choose a quantity from 1 to 50.')
+      }
+      const doc = await ctx.db
+        .query('products')
+        .withIndex('by_slug', (q) => q.eq('slug', item.slug))
+        .first()
+      const product = doc ? toPublicProduct(doc) : null
+      if (!product || !product.isPublished || !product.inShop) throw new Error('This product is not available.')
+
+      // Products without pack sizes have no price yet: the team quotes it on the call.
+      const base = { slug: product.slug, name: product.name, category: product.category, quantity: item.quantity }
+      if (!product.variants.length) {
+        lines.push(base)
+        continue
+      }
+      const variant = product.variants.find((option) => option.size === item.size)
+      if (!variant?.inStock) throw new Error(`${product.name} (${item.size}) is out of stock.`)
+      const unitPrice = salePrice(variant.price, product)
+      lines.push({ ...base, size: variant.size, unitPrice, lineTotal: unitPrice * item.quantity })
     }
 
-    const doc = await ctx.db
-      .query('products')
-      .withIndex('by_slug', (q) => q.eq('slug', args.slug))
-      .first()
-    const product = doc ? toPublicProduct(doc) : null
-    if (!product || !product.isPublished || !product.inShop) throw new Error('This product is not available.')
+    const settings = await ctx.db
+      .query('shopSettings')
+      .withIndex('by_key', (q) => q.eq('key', 'shop'))
+      .unique()
+    const quote = quoteOrder(lines, settings?.delivery ?? defaultDelivery)
+    const unpriced = lines.some((line) => !('lineTotal' in line))
 
-    // Products without pack sizes have no price yet: the team quotes it on the call.
-    let lines = [`${product.name} x ${args.quantity}`, 'Price: to be confirmed']
-    if (product.variants.length) {
-      const variant = product.variants.find((item) => item.size === args.size)
-      if (!variant?.inStock) throw new Error('This size is out of stock.')
-      lines = [`${product.name} - ${variant.size} x ${args.quantity}`, `Total: LKR ${variant.price * args.quantity}`]
-    }
+    const message = [
+      ...lines.map((line) => {
+        const size = 'size' in line ? ` - ${line.size}` : ''
+        const price = 'lineTotal' in line ? `LKR ${line.lineTotal}` : 'price to be confirmed'
+        return `${line.name}${size} x ${line.quantity}: ${price}`
+      }),
+      `Subtotal: LKR ${quote.subtotal}${unpriced ? ' + items to be confirmed' : ''}`,
+      `Delivery: ${quote.freeBy ? `FREE (${describeRule(quote.freeBy)})` : quote.fee === undefined ? 'to be confirmed' : `LKR ${quote.fee}`}`,
+      `Total: LKR ${quote.total}${unpriced || quote.fee === undefined ? ' + amounts to be confirmed' : ''}`,
+      'Payment: Cash on delivery',
+      `Deliver to: ${address}`
+    ].join('\n')
 
     await ctx.db.insert('enquiries', {
       name,
       email,
       phone,
       type: 'Order',
-      message: [...lines, 'Payment: Cash on delivery', `Deliver to: ${address}`].join('\n'),
+      message,
+      order: {
+        items: lines.map(({ category: _category, ...line }) => line),
+        subtotal: quote.subtotal,
+        deliveryFee: quote.fee,
+        total: quote.total
+      },
       status: 'new'
     })
     return null

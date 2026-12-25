@@ -6,6 +6,7 @@ import HomePage from './pages/Home'
 import OurProduct from './pages/OurProduct'
 import Shop from './pages/Shop'
 import ShopProduct from './pages/ShopProduct'
+import Cart from './pages/Cart'
 import ProductViewer from './pages/ProductViewer'
 import Footer from './components/Footer'
 import AdminApp from './admin/AdminApp'
@@ -65,12 +66,16 @@ export default function App() {
             onBack={() => setActivePage('shop')}
             onOpenProduct={openShopProduct}
             onViewDetails={viewProduct}
+            onViewCart={() => setActivePage('cart')}
           />
         )
       }
       case 'shop':
         if (loading) return <PageLoading />
         return <Shop products={products} onOpenProduct={openShopProduct} />
+      case 'cart':
+        if (loading) return <PageLoading />
+        return <Cart products={products} onContinue={() => setActivePage('shop')} onOpenProduct={openShopProduct} />
       case 'ourproduct':
         if (loading) return <PageLoading />
         return (
@@ -78,7 +83,7 @@ export default function App() {
         )
       case 'home':
       default:
-        return <HomePage products={products} onNavigate={setActivePage} onViewProduct={viewProduct} />
+        return <HomePage products={products} onNavigate={setActivePage} onViewProduct={viewProduct} onBuyProduct={openShopProduct} />
     }
   }
 

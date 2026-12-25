@@ -1,3 +1,5 @@
+import { offerLabel } from '../../convex/lib/pricing'
+import { Price } from '../components/shop/parts'
 import { useMemo, useState } from 'react'
 import type { Product, ProductCategory } from '../data/products'
 
@@ -130,16 +132,20 @@ export default function OurProduct({ products, onViewProduct, onBuy, search = ''
                   <span className="absolute left-4 top-4 rounded-full bg-forest-950/85 px-3 py-1 text-xs font-semibold text-gold-light">
                     {product.category}
                   </span>
-                  {product.isPremium || product.discountActive ? (
+                  {product.isPremium || offerLabel(product) ? (
                     <span className="absolute right-4 top-4 rounded-full bg-gold px-3 py-1 text-xs font-bold text-forest-950">
-                      {product.discountActive ? product.discountLabel || 'Discount' : 'Premium'}
+                      {offerLabel(product) ?? 'Premium'}
                     </span>
                   ) : null}
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
                   <h2 className="font-serif text-xl leading-snug text-white">{product.name}</h2>
-                  {product.price ? <p className="mt-1 text-sm font-bold text-gold">LKR {product.price.toLocaleString()}</p> : null}
+                  {product.price ? (
+                    <p className="mt-1 text-sm font-bold text-gold">
+                      <Price price={product.price} product={product} />
+                    </p>
+                  ) : null}
 
                   <div className="mt-auto flex gap-2 pt-5">
                     {product.inShop !== false ? (

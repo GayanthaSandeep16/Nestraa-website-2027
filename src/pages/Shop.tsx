@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import type { Product, ProductCategory } from '../data/products'
+import { salePrice } from '../../convex/lib/pricing'
 import { ShopCard } from '../components/shop/parts'
+import DeliveryOffers from '../components/shop/DeliveryOffers'
 import { cardVariant, formatPrice, isAvailable } from '../lib/shop'
 
 type Category = 'All' | ProductCategory
@@ -15,6 +17,12 @@ const sortOptions: { value: Sort; label: string }[] = [
   { value: 'price-asc', label: 'Price: low to high' },
   { value: 'price-desc', label: 'Price: high to low' }
 ]
+
+// What the card charges, after any discount. Used for sorting and the price filter.
+const cardPrice = (product: Product) => {
+  const variant = cardVariant(product)
+  return variant && salePrice(variant.price, product)
+}
 
 interface ShopProps {
   products: Product[]
@@ -29,7 +37,7 @@ export default function Shop({ products: allProducts, onOpenProduct }: ShopProps
   const products = useMemo(() => allProducts.filter((product) => product.inShop !== false), [allProducts])
 
   // The price range covers every card price, rounded up to the next 500.
-  const highestPrice = Math.max(0, ...products.map((product) => cardVariant(product)?.price ?? 0))
+  const highestPrice = Math.max(0, ...products.map((product) => cardPrice(product) ?? 0))
   const priceLimit = Math.max(2500, Math.ceil(highestPrice / 500) * 500)
 
   const [category, setCategory] = useState<Category>('All')
@@ -45,9 +53,8 @@ export default function Shop({ products: allProducts, onOpenProduct }: ShopProps
 
   const visibleProducts = useMemo(() => {
     const query = searchText.trim().toLowerCase()
-    const price = (product: Product) => cardVariant(product)?.price
     const matches = products.filter((product) => {
-      const productPrice = price(product)
+      const productPrice = cardPrice(product)
       return (
         (category === 'All' || product.category === category) &&
         (product.name.toLowerCase().includes(query) || product.tags.some((tag) => tag.toLowerCase().includes(query))) &&
@@ -59,8 +66,8 @@ export default function Shop({ products: allProducts, onOpenProduct }: ShopProps
     if (sort === 'featured') return matches
     // Products without a price yet go last either way.
     return [...matches].sort((a, b) => {
-      const pa = price(a)
-      const pb = price(b)
+      const pa = cardPrice(a)
+      const pb = cardPrice(b)
       if (pa === undefined || pb === undefined) return pa === undefined ? (pb === undefined ? 0 : 1) : -1
       return sort === 'price-asc' ? pa - pb : pb - pa
     })
@@ -96,6 +103,7 @@ export default function Shop({ products: allProducts, onOpenProduct }: ShopProps
           <p className="mx-auto mt-3 max-w-2xl animate-fade-up text-sm leading-6 md:mt-5 md:text-base md:leading-7 text-white/65 [animation-delay:240ms]">
             {settings ? settings.subtitle : 'Choose your spices, herbs and food products, pick the pack size you need and order in a few taps.'}
           </p>
+          <DeliveryOffers className="mx-auto mt-3 max-w-2xl text-gold-light" />
         </div>
       </section>
 

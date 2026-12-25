@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export type Page = 'home' | 'ourproduct' | 'shop' | 'shopitem' | 'productviewer' | 'admin'
+export type Page = 'home' | 'ourproduct' | 'shop' | 'shopitem' | 'productviewer' | 'cart' | 'admin'
 
 // Public URLs for each page. Product pages live at /products/<slug>, e.g.
 // https://www.nestraa.lk/products/chilli-powder (used by the packaging QR codes).
@@ -9,6 +9,7 @@ const pagePaths: Record<Exclude<Page, 'productviewer' | 'shopitem'>, string> = {
   home: '/',
   ourproduct: '/products',
   shop: '/shop',
+  cart: '/cart',
   admin: '/admin'
 }
 
@@ -23,6 +24,7 @@ export function parsePath(pathname: string): Route {
   if (parts[0] === 'shop') {
     return parts[1] ? { page: 'shopitem', slug: decodeURIComponent(parts[1]) } : { page: 'shop' }
   }
+  if (parts[0] === 'cart') return { page: 'cart' }
   if (parts[0] === 'admin') return { page: 'admin' }
   return { page: 'home' }
 }

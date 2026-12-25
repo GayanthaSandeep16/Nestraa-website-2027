@@ -219,7 +219,10 @@ function ProductCard({ product, onView, shadeRef }: ProductCardProps) {
       <div className="p-4">
         <h3 className="font-serif text-lg leading-tight text-white">{product.name}</h3>
         <div className="mt-2 flex items-center justify-between gap-2">
-          <span className="text-sm font-bold text-gold">{product.price ?? 'View details'}</span>
+          <span className="text-sm font-bold text-gold">
+            {product.wasPrice ? <s className="mr-1.5 text-xs font-normal text-white/50">{product.wasPrice}</s> : null}
+            {product.price ?? 'View details'}
+          </span>
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-forest-900">
             <ArrowIcon />
           </span>

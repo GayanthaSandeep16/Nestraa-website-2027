@@ -5,6 +5,7 @@ import { errorMessage, isUnauthorized, useAdminSession } from '../session'
 import { VariantsEditor, type VariantRow } from '../editors'
 import { Badge, Button, Card, EmptyState, Field, Icon, LoadingBlock, NoticeToast, PageHeader, Toggle, icons, inputClass, useNotice } from '../ui'
 import type { AdminProduct } from './ProductsPage'
+import { discountPercentOf, offerLabel, salePrice, type Delivery, type FreeRule } from '../../../convex/lib/pricing'
 
 type Filter = 'all' | 'no-price' | 'out-of-stock' | 'hidden'
 
@@ -25,6 +26,7 @@ export default function ShopAdminPage() {
   const { token, logout } = useAdminSession()
   const products = useQuery(api.products.adminList, { token })
   const settings = useQuery(api.shop.getSettings)
+  const delivery = useQuery(api.shop.getDelivery)
   const setInShop = useMutation(api.shop.setInShop)
   const { notice, success, error } = useNotice()
 
@@ -128,7 +130,7 @@ export default function ShopAdminPage() {
                             <p className="truncate font-semibold text-slate-900">{product.name}</p>
                             <Badge>{product.category}</Badge>
                             {!product.isPublished ? <Badge color="red">Hidden on website</Badge> : null}
-                            {product.discountActive ? <Badge color="gold">{product.discountLabel || 'Discount'}</Badge> : null}
+                            {product.discountActive ? <Badge color="gold">{offerLabel(product)}</Badge> : null}
                           </div>
                           <div className="mt-1.5 flex flex-wrap gap-1.5">
                             {hasPrices(product) ? (
@@ -139,7 +141,7 @@ export default function ShopAdminPage() {
                                     variant.inStock ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-400 line-through'
                                   }`}
                                 >
-                                  {variant.size} · {formatPrice(variant.price)}
+                                  {variant.size} · {formatPrice(salePrice(variant.price, product))}
                                 </span>
                               ))
                             ) : (
@@ -188,6 +190,8 @@ export default function ShopAdminPage() {
           )}
         </Card>
 
+        {delivery ? <DeliveryCard delivery={delivery} onSaved={() => success('Delivery saved. The shop and cart are updated.')} onError={onError} /> : null}
+
         <ShopSettingsCard settings={settings} onSaved={() => success('Shop page saved.')} onError={onError} />
       </div>
 
@@ -209,6 +213,7 @@ function PricingEditor({ product, onDirtyChange, onSaved, onCancel, onError }: {
   const [rows, setRows] = useState<VariantRow[]>(() => product.variants.map((variant) => ({ ...variant, price: String(variant.price) })))
   const [discountActive, setDiscountActive] = useState(product.discountActive)
   const [discountLabel, setDiscountLabel] = useState(product.discountLabel ?? '')
+  const [discountPercent, setDiscountPercent] = useState(String(product.discountPercent ?? (discountPercentOf(product) || '')))
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState('')
 
@@ -233,6 +238,7 @@ function PricingEditor({ product, onDirtyChange, onSaved, onCancel, onError }: {
           variants: filled.map((row) => ({ size: row.size.trim(), price: Number(row.price), inStock: row.inStock })),
           discountActive,
           discountLabel: discountLabel.trim() || undefined,
+          discountPercent: discountPercent.trim() ? Number(discountPercent) : undefined,
           inShop: product.inShop
         }
       })
@@ -267,9 +273,16 @@ function PricingEditor({ product, onDirtyChange, onSaved, onCancel, onError }: {
         </div>
 
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-          <Toggle checked={discountActive} onChange={change(setDiscountActive)} label="Offer label" description="Shows a gold offer label on the product card." />
+          <Toggle checked={discountActive} onChange={change(setDiscountActive)} label="Discount" description="Lowers every pack price and shows the old price struck through." />
           {discountActive ? (
-            <input value={discountLabel} onChange={(e) => change(setDiscountLabel)(e.target.value)} placeholder="e.g. 10% OFF" className={inputClass} />
+            <>
+              <Field label="Percent off">
+                <input type="number" min={1} max={90} value={discountPercent} onChange={(e) => change(setDiscountPercent)(e.target.value)} placeholder="e.g. 10" className={inputClass} />
+              </Field>
+              <Field label="Label (optional)">
+                <input value={discountLabel} onChange={(e) => change(setDiscountLabel)(e.target.value)} placeholder="Shows the percent if empty" className={inputClass} />
+              </Field>
+            </>
           ) : null}
         </div>
       </div>
@@ -288,6 +301,84 @@ function PricingEditor({ product, onDirtyChange, onSaved, onCancel, onError }: {
         </Button>
       </div>
     </div>
+  )
+}
+
+function DeliveryCard({ delivery, onSaved, onError }: {
+  delivery: Delivery
+  onSaved: () => void
+  onError: (e: unknown) => void
+}) {
+  const { token } = useAdminSession()
+  const updateDelivery = useMutation(api.shop.updateDelivery)
+  const toForm = (value: Delivery) => ({
+    fee: String(value.fee ?? ''),
+    // Fixed key order: the database returns keys sorted, and `changed` compares the text.
+    rules: value.rules.map(({ packs, size, category }) => ({ packs: String(packs), size, category }))
+  })
+  const [form, setForm] = useState(() => toForm(delivery))
+  const [saving, setSaving] = useState(false)
+  const changed = JSON.stringify(form) !== JSON.stringify(toForm(delivery))
+  const setRule = (index: number, patch: Partial<(typeof form.rules)[number]>) =>
+    setForm({ ...form, rules: form.rules.map((rule, i) => (i === index ? { ...rule, ...patch } : rule)) })
+
+  const save = async () => {
+    setSaving(true)
+    try {
+      await updateDelivery({
+        token,
+        delivery: {
+          fee: form.fee.trim() ? Number(form.fee) : undefined,
+          rules: form.rules.map((rule) => ({ ...rule, packs: Number(rule.packs) }))
+        }
+      })
+      onSaved()
+    } catch (e) {
+      onError(e)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Card
+      title="Delivery"
+      description="The delivery charge and the offers that make delivery free. Packs of different products add up when they are the same size."
+      actions={
+        <Button onClick={() => void save()} disabled={saving || !changed}>
+          {saving ? 'Saving...' : 'Save delivery'}
+        </Button>
+      }
+    >
+      <Field label="Delivery charge (LKR)" className="max-w-xs">
+        <input type="number" min={0} value={form.fee} onChange={(e) => setForm({ ...form, fee: e.target.value })} placeholder="Empty = confirmed on the call" className={inputClass} />
+      </Field>
+
+      <p className="mt-5 text-sm font-semibold text-slate-900">Free delivery offers</p>
+      <div className="mt-2 space-y-2">
+        {form.rules.map((rule, index) => (
+          <div key={index} className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+            Buy
+            <input type="number" min={1} value={rule.packs} onChange={(e) => setRule(index, { packs: e.target.value })} aria-label="Number of packs" className={`${inputClass} w-20`} />
+            packs of
+            <input value={rule.size} onChange={(e) => setRule(index, { size: e.target.value })} aria-label="Pack size" placeholder="100g" className={`${inputClass} w-24`} />
+            from
+            <select value={rule.category} onChange={(e) => setRule(index, { category: e.target.value as FreeRule['category'] })} aria-label="Category" className={`${inputClass} w-auto`}>
+              <option value="All">any product</option>
+              <option value="Spices">Spices</option>
+              <option value="Food">Food</option>
+              <option value="Herbal">Herbal</option>
+            </select>
+            <Button variant="ghost" size="sm" onClick={() => setForm({ ...form, rules: form.rules.filter((_, i) => i !== index) })}>
+              Remove offer
+            </Button>
+          </div>
+        ))}
+        <Button variant="secondary" size="sm" onClick={() => setForm({ ...form, rules: [...form.rules, { packs: '', size: '', category: 'All' }] })}>
+          Add offer
+        </Button>
+      </div>
+    </Card>
   )
 }
 

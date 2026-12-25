@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "optimize-images": "node scripts/optimize-images.mjs",
-    "qr": "node scripts/generate-qr.mjs"
+    "qr": "node scripts/generate-qr.mjs",
+    "pull-live": "node scripts/pull-live-data.mjs"
   },
   "dependencies": {
     "convex": "^1.42.1",

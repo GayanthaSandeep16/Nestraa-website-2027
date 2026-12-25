@@ -27,6 +27,7 @@ export type Product = {
   isPremium?: boolean
   discountActive?: boolean
   discountLabel?: string
+  discountPercent?: number
   sizeType?: 'solid' | 'liquid'
   sizes?: string[]
   variants?: ProductVariant[]

@@ -1,4 +1,5 @@
 import type { Product } from '../../data/products'
+import { discountPercentOf, offerLabel, salePrice } from '../../../convex/lib/pricing'
 import { cardVariant, formatPrice, isAvailable, variantsOf } from '../../lib/shop'
 
 const LOGO = '/assets/Logo/Nestraa-logo.png'
@@ -43,6 +44,21 @@ export function ProductImage({ src, alt, className, eager = false }: { src?: str
   )
 }
 
+// The price to pay, with the original struck through while a discount is on.
+export function Price({ price, product, wasClass = 'text-current opacity-60' }: { price: number; product: Product; wasClass?: string }) {
+  return (
+    <>
+      {discountPercentOf(product) ? (
+        <s className={`mr-2 text-[0.7em] font-normal ${wasClass}`}>
+          <span className="sr-only">Was </span>
+          {formatPrice(price)}
+        </s>
+      ) : null}
+      <span className="whitespace-nowrap">{formatPrice(salePrice(price, product))}</span>
+    </>
+  )
+}
+
 // Shop card: photo, name, the first pack size price (e.g. 50g) and a Buy button.
 // `tone="light"` is used on the white product page.
 export function ShopCard({ product, onBuy, tone = 'dark' }: { product: Product; onBuy: () => void; tone?: Tone }) {
@@ -62,9 +78,9 @@ export function ShopCard({ product, onBuy, tone = 'dark' }: { product: Product; 
       <button type="button" onClick={onBuy} className={`relative block aspect-square overflow-hidden sm:aspect-[4/3] ${light ? 'bg-cream' : 'bg-forest-950'}`} aria-label={`Open ${product.name}`}>
         <ProductImage src={product.image} alt={product.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         <span className="absolute left-4 top-4 hidden sm:inline rounded-full bg-forest-950/85 px-3 py-1 text-xs font-semibold text-gold-light">{product.category}</span>
-        {product.isPremium || product.discountActive ? (
+        {product.isPremium || offerLabel(product) ? (
           <span className="absolute right-2 top-2 sm:right-4 sm:top-4 rounded-full bg-gold px-3 py-1 text-xs font-bold text-forest-950">
-            {product.discountActive ? product.discountLabel || 'Discount' : 'Premium'}
+            {offerLabel(product) ?? 'Premium'}
           </span>
         ) : null}
       </button>
@@ -79,7 +95,9 @@ export function ShopCard({ product, onBuy, tone = 'dark' }: { product: Product; 
                 {sizeCount > 1 ? 'From ' : ''}
                 {variant.size}
               </p>
-              <p className={`whitespace-nowrap text-lg font-bold ${light ? 'text-gold-dark' : 'text-gold'}`}>{formatPrice(variant.price)}</p>
+              <p className={`text-lg font-bold ${light ? 'text-gold-dark' : 'text-gold'}`}>
+                <Price price={variant.price} product={product} />
+              </p>
             </div>
           ) : (
             <p className={`text-sm ${light ? 'text-forest-900/55' : 'text-white/55'}`}>Price on request</p>

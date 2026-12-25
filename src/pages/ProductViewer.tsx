@@ -253,7 +253,7 @@ export default function ProductViewer({ product, onBack, onBuy }: ProductViewerP
                 onClick={() => onBuy(product.slug)}
                 className="mt-8 w-full rounded-full bg-[#D4A017] px-8 py-4 text-sm font-bold text-forest-950 transition hover:bg-gold-light sm:w-auto"
               >
-                Buy now · Cash on delivery
+                Buy now
               </button>
             ) : null}
           </div>

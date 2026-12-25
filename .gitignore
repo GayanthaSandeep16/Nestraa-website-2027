@@ -27,3 +27,4 @@ convextmp.txt
 
 # original product photos and their WebP copies (product photos live in Convex storage)
 assets-src/
+backups/

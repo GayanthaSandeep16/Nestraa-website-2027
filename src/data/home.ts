@@ -5,6 +5,7 @@ export type HomeProduct = {
   /** Product page slug (/products/<slug>); without one the card opens the product list. */
   slug?: string
   price?: string
+  wasPrice?: string
   tag: string
   img: string
 }

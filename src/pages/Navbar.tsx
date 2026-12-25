@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Page } from '../lib/router'
+import { useCart } from '../lib/cart'
 
 type NavItem = {
   label: string
@@ -24,6 +25,7 @@ export default function Navbar({ activePage, onNavigate, solid = false }: Navbar
   const isActive = (page: Page) => activePage === page || (page === 'shop' && activePage === 'shopitem')
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const cartCount = useCart().reduce((sum, item) => sum + item.quantity, 0)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -68,6 +70,7 @@ export default function Navbar({ activePage, onNavigate, solid = false }: Navbar
           ))}
         </nav>
 
+        <div className="flex items-center gap-2">
         {/* "Order Now" is only shown on the home page; a spacer keeps the menu centred elsewhere */}
         {activePage === 'home' ? (
           <button
@@ -83,6 +86,20 @@ export default function Navbar({ activePage, onNavigate, solid = false }: Navbar
 
         <button
           type="button"
+          onClick={() => navigate('cart')}
+          aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
+          className={`relative flex h-11 w-11 items-center justify-center rounded-full border text-white ${activePage === 'cart' ? 'border-gold bg-gold/20' : 'border-white/15'}`}
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01" />
+          </svg>
+          {cartCount ? (
+            <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-gold px-1 text-center text-xs font-bold leading-5 text-forest-950">{cartCount}</span>
+          ) : null}
+        </button>
+
+        <button
+          type="button"
           onClick={() => setMenuOpen((open) => !open)}
           aria-label="Toggle menu"
           aria-expanded={menuOpen}
@@ -92,6 +109,7 @@ export default function Navbar({ activePage, onNavigate, solid = false }: Navbar
             {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
         </button>
+        </div>
       </div>
 
       {menuOpen ? (

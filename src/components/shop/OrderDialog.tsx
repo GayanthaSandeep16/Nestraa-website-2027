@@ -1,20 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useMutation } from 'convex/react'
 import { api } from '../../../convex/_generated/api'
-import type { ProductVariant } from '../../data/products'
 import { sendAlert } from '../../lib/alert'
-import { formatPrice } from '../../lib/shop'
 
 interface OrderDialogProps {
-  slug: string
-  name: string
-  variant: ProductVariant | undefined
-  quantity: number
+  items: { slug: string; size?: string; quantity: number }[]
+  summary: string
+  onSent?: () => void
   onClose: () => void
 }
 
 // Cash-on-delivery order form. There is no online payment: the team calls the customer to confirm.
-export default function OrderDialog({ slug, name, variant, quantity, onClose }: OrderDialogProps) {
+export default function OrderDialog({ items, summary, onSent, onClose }: OrderDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const placeOrder = useMutation(api.enquiries.order)
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -30,7 +27,7 @@ export default function OrderDialog({ slug, name, variant, quantity, onClose }: 
     const field = (key: string) => String(data.get(key) ?? '')
     setStatus('sending')
     try {
-      await placeOrder({ slug, size: variant?.size, quantity, name: field('name'), email: field('email'), phone: field('phone'), address: field('address') })
+      await placeOrder({ items, name: field('name'), email: field('email'), phone: field('phone'), address: field('address') })
     } catch (error) {
       console.error('Placing order failed:', error)
       setStatus('error')
@@ -38,6 +35,7 @@ export default function OrderDialog({ slug, name, variant, quantity, onClose }: 
     }
     sendAlert().catch((error) => console.error('Order alert failed:', error))
     setStatus('sent')
+    onSent?.()
   }
 
   return (
@@ -62,8 +60,7 @@ export default function OrderDialog({ slug, name, variant, quantity, onClose }: 
       ) : (
         <form onSubmit={handleSubmit} className="mt-2 space-y-3">
           <p className="text-sm text-forest-900/70">
-            {name}
-            {variant ? ` · ${variant.size} × ${quantity} · ${formatPrice(variant.price * quantity)}` : ' · price confirmed on our call'}
+            {summary}
             <br />
             Pay cash when it is delivered.
           </p>

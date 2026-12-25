@@ -2,8 +2,11 @@ import { useState } from 'react'
 import type { Product } from '../data/products'
 import ProductGallery from '../components/shop/ProductGallery'
 import OrderDialog from '../components/shop/OrderDialog'
-import { Availability, ShopCard } from '../components/shop/parts'
+import { Availability, Price, ShopCard } from '../components/shop/parts'
+import { offerLabel, salePrice } from '../../convex/lib/pricing'
 import { defaultVariant, formatPrice, variantsOf } from '../lib/shop'
+import { MAX_QUANTITY, addToCart } from '../lib/cart'
+import DeliveryOffers from '../components/shop/DeliveryOffers'
 
 interface ShopProductProps {
   product: Product
@@ -11,9 +14,8 @@ interface ShopProductProps {
   onBack: () => void
   onOpenProduct: (slug: string) => void
   onViewDetails: (slug: string) => void
+  onViewCart: () => void
 }
-
-const MAX_QUANTITY = 50
 
 const promises = [
   { title: 'From Haldummulla', text: 'Sri Lankan highland produce' },
@@ -24,7 +26,7 @@ const promises = [
 // Shop product page (/shop/<slug>), opened by the Buy button on a shop card. Light theme,
 // so the product photos stand out. Details come from the same product data as the product
 // page; prices, sizes and stock are set in Admin → Shop, and the price follows the chosen size.
-export default function ShopProduct({ product, products, onBack, onOpenProduct, onViewDetails }: ShopProductProps) {
+export default function ShopProduct({ product, products, onBack, onOpenProduct, onViewDetails, onViewCart }: ShopProductProps) {
   const [ordering, setOrdering] = useState(false)
   const variants = variantsOf(product)
   const [size, setSize] = useState(() => defaultVariant(product)?.size)
@@ -32,6 +34,13 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
 
   const variant = variants.find((item) => item.size === size)
   const canOrder = Boolean(variant?.inStock)
+  // Which size was just added, so the button can confirm it.
+  const [added, setAdded] = useState('')
+  const buy = () => {
+    if (!canOrder || !variant) return setOrdering(true)
+    addToCart(product.slug, variant.size, quantity)
+    setAdded(variant.size)
+  }
   const images = Array.from(new Set([product.image, ...product.gallery].filter(Boolean)))
 
   const related = products
@@ -75,9 +84,9 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
             <div className="flex flex-col">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-forest-900 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-gold-light">{product.category}</span>
-                {product.isPremium || product.discountActive ? (
+                {product.isPremium || offerLabel(product) ? (
                   <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-forest-950">
-                    {product.discountActive ? product.discountLabel || 'Discount' : 'Premium'}
+                    {offerLabel(product) ?? 'Premium'}
                   </span>
                 ) : null}
               </div>
@@ -103,7 +112,7 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
                       <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-forest-900/45">Price{variant ? ` · ${variant.size}` : ''}</p>
                         <p key={variant?.size} className="mt-1 animate-fade-up font-serif text-4xl text-forest-900 [animation-duration:0.3s]">
-                          {variant ? formatPrice(variant.price) : '—'}
+                          {variant ? <Price price={variant.price} product={product} /> : '—'}
                         </p>
                       </div>
                       <Availability inStock={canOrder} tone="light" />
@@ -131,7 +140,7 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
                           >
                             <span className={`block text-sm font-bold ${item.inStock ? '' : 'line-through'}`}>{item.size}</span>
                             <span className={`block text-xs ${selected ? 'text-gold-light' : 'text-forest-900/55'}`}>
-                              {item.inStock ? formatPrice(item.price) : 'Out of stock'}
+                              {item.inStock ? formatPrice(salePrice(item.price, product)) : 'Out of stock'}
                             </span>
                           </button>
                         )
@@ -152,7 +161,7 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
                           </QuantityButton>
                         </div>
                         <p className="text-sm text-forest-900/60">
-                          Total <span className="ml-1 text-2xl font-bold text-forest-900">{formatPrice(variant.price * quantity)}</span>
+                          Total <span className="ml-1 text-2xl font-bold text-forest-900">{formatPrice(salePrice(variant.price, product) * quantity)}</span>
                         </p>
                       </div>
                     ) : null}
@@ -163,14 +172,24 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
                   </p>
                 )}
 
+                {added ? (
+                  <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                    <span>Added {added} to your cart.</span>
+                    <button type="button" onClick={onViewCart} className="min-h-11 font-bold underline">
+                      View cart &amp; checkout
+                    </button>
+                  </div>
+                ) : null}
+                <DeliveryOffers className="mt-4 text-forest-800" />
+
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row lg:mt-6">
                   {canOrder || !variants.length ? (
                     <button
                       type="button"
-                      onClick={() => setOrdering(true)}
+                      onClick={buy}
                       className="hidden flex-1 items-center justify-center gap-2 rounded-full bg-gold lg:inline-flex px-6 py-4 text-sm font-bold text-forest-950 shadow-[0_14px_30px_-14px_rgba(184,134,11,0.8)] transition hover:bg-gold-light"
                     >
-                      {canOrder ? 'Buy now · Cash on delivery' : 'Ask for price'}
+                      {canOrder ? 'Add to cart' : 'Ask for price'}
                     </button>
                   ) : (
                     <span className="hidden flex-1 cursor-not-allowed lg:inline-flex items-center justify-center rounded-full bg-forest-900/5 px-6 py-4 text-sm font-bold text-forest-900/40">
@@ -243,15 +262,15 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
       <div className="sticky bottom-0 z-40 flex items-center justify-between gap-3 border-t border-forest-900/10 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="min-w-0">
           <p className="text-xs text-forest-900/55">{variant ? `${variant.size}${canOrder ? ` × ${quantity}` : ''}` : 'Price on request'}</p>
-          {variant ? <p className="text-xl font-bold">{formatPrice(variant.price * (canOrder ? quantity : 1))}</p> : null}
+          {variant ? <p className="text-xl font-bold">{formatPrice(salePrice(variant.price, product) * (canOrder ? quantity : 1))}</p> : null}
         </div>
         {canOrder || !variants.length ? (
           <button
             type="button"
-            onClick={() => setOrdering(true)}
+            onClick={buy}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-gold px-6 text-sm font-bold text-forest-950"
           >
-            {canOrder ? 'Buy now · Cash on delivery' : 'Ask for price'}
+            {canOrder ? 'Add to cart' : 'Ask for price'}
           </button>
         ) : (
           <span className="text-sm font-bold text-red-700">Out of stock</span>
@@ -259,13 +278,7 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
       </div>
 
       {ordering ? (
-        <OrderDialog
-          slug={product.slug}
-          name={product.name}
-          variant={canOrder ? variant : undefined}
-          quantity={quantity}
-          onClose={() => setOrdering(false)}
-        />
+        <OrderDialog items={[{ slug: product.slug, quantity }]} summary={`${product.name} · price confirmed on our call`} onClose={() => setOrdering(false)} />
       ) : null}
     </main>
   )

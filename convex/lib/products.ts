@@ -38,6 +38,7 @@ export const shopPricingInput = v.object({
   variants: v.array(variantValidator),
   discountActive: v.boolean(),
   discountLabel: v.optional(v.string()),
+  discountPercent: v.optional(v.number()),
   inShop: v.boolean()
 })
 
@@ -75,6 +76,7 @@ export function toPublicProduct(doc: Doc<'products'>) {
     isPremium: doc.isPremium ?? false,
     discountActive: doc.discountActive ?? false,
     discountLabel: doc.discountLabel,
+    discountPercent: doc.discountPercent,
     sizeType: doc.sizeType ?? 'solid',
     sizes: doc.sizes ?? [],
     variants: doc.variants ?? legacyVariants(doc),

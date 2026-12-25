@@ -1,4 +1,5 @@
 import { formatPrice } from '../lib/shop'
+import { discountPercentOf, offerLabel, salePrice } from '../../convex/lib/pricing'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
 import HeroSection from '../components/home/HeroSection'
@@ -18,6 +19,7 @@ interface HomePageProps {
   products: Product[]
   onNavigate?: (page: Page, query?: string) => void
   onViewProduct?: (slug: string) => void
+  onBuyProduct: (slug: string) => void
 }
 
 // Card details for the rotating product cylinder.
@@ -25,13 +27,14 @@ function toHomeProduct(product: Product): HomeProduct {
   return {
     name: product.name,
     slug: product.slug,
-    price: product.price ? formatPrice(product.price) : undefined,
-    tag: product.discountActive ? product.discountLabel || 'Offer' : product.isPremium ? 'Premium' : 'Available',
+    price: product.price ? formatPrice(salePrice(product.price, product)) : undefined,
+    wasPrice: product.price && discountPercentOf(product) ? formatPrice(product.price) : undefined,
+    tag: offerLabel(product) ?? (product.isPremium ? 'Premium' : 'Available'),
     img: product.image
   }
 }
 
-export default function HomePage({ products, onNavigate, onViewProduct }: HomePageProps) {
+export default function HomePage({ products, onNavigate, onViewProduct, onBuyProduct }: HomePageProps) {
   // Live bar text and the startup promotion are edited in the admin dashboard.
   const home = useQuery(api.site.getHome)
 
@@ -47,7 +50,7 @@ export default function HomePage({ products, onNavigate, onViewProduct }: HomePa
       <LiveTicker items={home?.liveItems} />
       <ProductsSection products={products.map(toHomeProduct)} onViewProduct={viewProduct} onViewAll={goToProducts} />
       <CategoriesSection onExplore={goToCategory} />
-      <OffersSection />
+      <OffersSection products={products.filter((product) => product.discountActive && product.inShop !== false)} onOpenProduct={onBuyProduct} />
       <CookingTipsSection />
       <EnquirySection />
     </div>
