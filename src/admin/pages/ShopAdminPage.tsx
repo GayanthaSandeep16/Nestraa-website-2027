@@ -130,7 +130,7 @@ export default function ShopAdminPage() {
                             <p className="truncate font-semibold text-slate-900">{product.name}</p>
                             <Badge>{product.category}</Badge>
                             {!product.isPublished ? <Badge color="red">Hidden on website</Badge> : null}
-                            {product.discountActive ? <Badge color="gold">{offerLabel(product)}</Badge> : null}
+                            {offerLabel(product) ? <Badge color="gold">{offerLabel(product)}</Badge> : null}
                           </div>
                           <div className="mt-1.5 flex flex-wrap gap-1.5">
                             {hasPrices(product) ? (
@@ -141,7 +141,7 @@ export default function ShopAdminPage() {
                                     variant.inStock ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-400 line-through'
                                   }`}
                                 >
-                                  {variant.size} · {formatPrice(salePrice(variant.price, product))}
+                                  {variant.size} · {formatPrice(salePrice(variant, product))}
                                 </span>
                               ))
                             ) : (
@@ -210,7 +210,7 @@ function PricingEditor({ product, onDirtyChange, onSaved, onCancel, onError }: {
   const { token } = useAdminSession()
   const savePricing = useMutation(api.shop.savePricing)
   const [sizeType, setSizeType] = useState(product.sizeType)
-  const [rows, setRows] = useState<VariantRow[]>(() => product.variants.map((variant) => ({ ...variant, price: String(variant.price) })))
+  const [rows, setRows] = useState<VariantRow[]>(() => product.variants.map((variant) => ({ ...variant, price: String(variant.price), discountPercent: String(variant.discountPercent ?? '') })))
   const [discountActive, setDiscountActive] = useState(product.discountActive)
   const [discountLabel, setDiscountLabel] = useState(product.discountLabel ?? '')
   const [discountPercent, setDiscountPercent] = useState(String(product.discountPercent ?? (discountPercentOf(product) || '')))
@@ -235,7 +235,12 @@ function PricingEditor({ product, onDirtyChange, onSaved, onCancel, onError }: {
         id: product._id,
         pricing: {
           sizeType,
-          variants: filled.map((row) => ({ size: row.size.trim(), price: Number(row.price), inStock: row.inStock })),
+          variants: filled.map((row) => ({
+            size: row.size.trim(),
+            price: Number(row.price),
+            inStock: row.inStock,
+            discountPercent: row.discountPercent ? Number(row.discountPercent) : undefined
+          })),
           discountActive,
           discountLabel: discountLabel.trim() || undefined,
           discountPercent: discountPercent.trim() ? Number(discountPercent) : undefined,
@@ -269,14 +274,14 @@ function PricingEditor({ product, onDirtyChange, onSaved, onCancel, onError }: {
               <option value="liquid">Liquid (ml / L)</option>
             </select>
           </div>
-          <VariantsEditor rows={rows} onChange={change(setRows)} sizeType={sizeType} />
+          <VariantsEditor rows={rows} onChange={change(setRows)} sizeType={sizeType} showDiscount={discountActive} />
         </div>
 
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-          <Toggle checked={discountActive} onChange={change(setDiscountActive)} label="Discount" description="Lowers every pack price and shows the old price struck through." />
+          <Toggle checked={discountActive} onChange={change(setDiscountActive)} label="Discount" description="Lowers pack prices and shows the old price struck through. Set “% off” beside each size." />
           {discountActive ? (
             <>
-              <Field label="Percent off">
+              <Field label="Percent off for sizes left empty">
                 <input type="number" min={1} max={90} value={discountPercent} onChange={(e) => change(setDiscountPercent)(e.target.value)} placeholder="e.g. 10" className={inputClass} />
               </Field>
               <Field label="Label (optional)">

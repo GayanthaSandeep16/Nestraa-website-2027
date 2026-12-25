@@ -1,6 +1,6 @@
 export type ProductCategory = 'Spices' | 'Food' | 'Herbal'
 
-export type ProductVariant = { size: string; price: number; inStock: boolean }
+export type ProductVariant = { size: string; price: number; inStock: boolean; discountPercent?: number }
 
 // Matches what convex/products.ts returns to the website. The list below is only a
 // fallback shown for a moment while products load from Convex.

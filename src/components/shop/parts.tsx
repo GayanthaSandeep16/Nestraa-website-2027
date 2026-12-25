@@ -1,4 +1,4 @@
-import type { Product } from '../../data/products'
+import type { Product, ProductVariant } from '../../data/products'
 import { discountPercentOf, offerLabel, salePrice } from '../../../convex/lib/pricing'
 import { cardVariant, formatPrice, isAvailable, variantsOf } from '../../lib/shop'
 
@@ -45,16 +45,16 @@ export function ProductImage({ src, alt, className, eager = false }: { src?: str
 }
 
 // The price to pay, with the original struck through while a discount is on.
-export function Price({ price, product, wasClass = 'text-current opacity-60' }: { price: number; product: Product; wasClass?: string }) {
+export function Price({ variant, product, wasClass = 'text-current opacity-60' }: { variant: ProductVariant; product: Product; wasClass?: string }) {
   return (
     <>
-      {discountPercentOf(product) ? (
+      {discountPercentOf(product, variant) ? (
         <s className={`mr-2 text-[0.7em] font-normal ${wasClass}`}>
           <span className="sr-only">Was </span>
-          {formatPrice(price)}
+          {formatPrice(variant.price)}
         </s>
       ) : null}
-      <span className="whitespace-nowrap">{formatPrice(salePrice(price, product))}</span>
+      <span className="whitespace-nowrap">{formatPrice(salePrice(variant, product))}</span>
     </>
   )
 }
@@ -96,7 +96,7 @@ export function ShopCard({ product, onBuy, tone = 'dark' }: { product: Product; 
                 {variant.size}
               </p>
               <p className={`text-lg font-bold ${light ? 'text-gold-dark' : 'text-gold'}`}>
-                <Price price={variant.price} product={product} />
+                <Price variant={variant} product={product} />
               </p>
             </div>
           ) : (

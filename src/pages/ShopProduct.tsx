@@ -112,7 +112,7 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
                       <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-forest-900/45">Price{variant ? ` · ${variant.size}` : ''}</p>
                         <p key={variant?.size} className="mt-1 animate-fade-up font-serif text-4xl text-forest-900 [animation-duration:0.3s]">
-                          {variant ? <Price price={variant.price} product={product} /> : '—'}
+                          {variant ? <Price variant={variant} product={product} /> : '—'}
                         </p>
                       </div>
                       <Availability inStock={canOrder} tone="light" />
@@ -140,7 +140,7 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
                           >
                             <span className={`block text-sm font-bold ${item.inStock ? '' : 'line-through'}`}>{item.size}</span>
                             <span className={`block text-xs ${selected ? 'text-gold-light' : 'text-forest-900/55'}`}>
-                              {item.inStock ? formatPrice(salePrice(item.price, product)) : 'Out of stock'}
+                              {item.inStock ? formatPrice(salePrice(item, product)) : 'Out of stock'}
                             </span>
                           </button>
                         )
@@ -161,7 +161,7 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
                           </QuantityButton>
                         </div>
                         <p className="text-sm text-forest-900/60">
-                          Total <span className="ml-1 text-2xl font-bold text-forest-900">{formatPrice(salePrice(variant.price, product) * quantity)}</span>
+                          Total <span className="ml-1 text-2xl font-bold text-forest-900">{formatPrice(salePrice(variant, product) * quantity)}</span>
                         </p>
                       </div>
                     ) : null}
@@ -262,7 +262,7 @@ export default function ShopProduct({ product, products, onBack, onOpenProduct, 
       <div className="sticky bottom-0 z-40 flex items-center justify-between gap-3 border-t border-forest-900/10 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="min-w-0">
           <p className="text-xs text-forest-900/55">{variant ? `${variant.size}${canOrder ? ` × ${quantity}` : ''}` : 'Price on request'}</p>
-          {variant ? <p className="text-xl font-bold">{formatPrice(salePrice(variant.price, product) * (canOrder ? quantity : 1))}</p> : null}
+          {variant ? <p className="text-xl font-bold">{formatPrice(salePrice(variant, product) * (canOrder ? quantity : 1))}</p> : null}
         </div>
         {canOrder || !variants.length ? (
           <button

@@ -1,4 +1,4 @@
-import { formatPrice } from '../lib/shop'
+import { cardVariant, formatPrice } from '../lib/shop'
 import { discountPercentOf, offerLabel, salePrice } from '../../convex/lib/pricing'
 import { useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
@@ -24,11 +24,13 @@ interface HomePageProps {
 
 // Card details for the rotating product cylinder.
 function toHomeProduct(product: Product): HomeProduct {
+  // `price` is the first pack size's price, so that size's discount applies.
+  const variant = product.price ? { ...cardVariant(product), price: product.price } : undefined
   return {
     name: product.name,
     slug: product.slug,
-    price: product.price ? formatPrice(salePrice(product.price, product)) : undefined,
-    wasPrice: product.price && discountPercentOf(product) ? formatPrice(product.price) : undefined,
+    price: variant && formatPrice(salePrice(variant, product)),
+    wasPrice: variant && discountPercentOf(product, variant) ? formatPrice(variant.price) : undefined,
     tag: offerLabel(product) ?? (product.isPremium ? 'Premium' : 'Available'),
     img: product.image
   }

@@ -1,22 +1,36 @@
 // Discount maths shared by the website and the order mutation, so both always charge the same.
-type Discount = { discountActive?: boolean; discountPercent?: number; discountLabel?: string }
+type SizeDiscount = { discountPercent?: number }
+type Discount = { discountActive?: boolean; discountPercent?: number; discountLabel?: string; variants?: SizeDiscount[] }
 
-// The entered percent. Without one, a label that is only a percentage ("15%", "10% OFF") counts;
-// other wording ("100% natural") never changes a price.
-export function discountPercentOf(product: Discount) {
+// A label that is only a percentage ("15%", "10% OFF"); other wording ("100% natural") never changes a price.
+const percentLabel = /^\s*(\d{1,2})\s*%(\s*off)?\s*$/i
+
+// The percent off one pack size: its own percent (0 = none), else the one for all sizes, else a percentage label.
+export function discountPercentOf(product: Discount, variant?: SizeDiscount) {
   if (!product.discountActive) return 0
+  if (variant?.discountPercent !== undefined) return variant.discountPercent
   if (product.discountPercent) return product.discountPercent
-  const percent = Number(/^\s*(\d{1,2})\s*%(\s*off)?\s*$/i.exec(product.discountLabel ?? '')?.[1] ?? 0)
+  const percent = Number(percentLabel.exec(product.discountLabel ?? '')?.[1] ?? 0)
   return percent <= 90 ? percent : 0
 }
 
 // Rounded to whole rupees.
-export const salePrice = (price: number, product: Discount) => Math.round((price * (100 - discountPercentOf(product))) / 100)
+export const salePrice = (variant: SizeDiscount & { price: number }, product: Discount) =>
+  Math.round((variant.price * (100 - discountPercentOf(product, variant))) / 100)
 
-// Badge text: the custom label, else "10% OFF". Undefined when there is no offer.
+// Badge text: the custom label, else "10% OFF", or "Up to 15% OFF" when sizes differ. Undefined when there is no offer.
 export function offerLabel(product: Discount) {
   if (!product.discountActive) return undefined
-  return product.discountLabel || (product.discountPercent ? `${product.discountPercent}% OFF` : 'Discount')
+  const label = product.discountLabel
+  // A percentage label would be wrong once sizes have their own percent.
+  if (!product.variants?.some((variant) => variant.discountPercent !== undefined)) {
+    return label || (product.discountPercent ? `${product.discountPercent}% OFF` : 'Discount')
+  }
+  if (label && !percentLabel.test(label)) return label
+  const percents = product.variants.map((variant) => discountPercentOf(product, variant))
+  const max = Math.max(...percents)
+  if (!max) return undefined
+  return `${percents.every((percent) => percent === max) ? '' : 'Up to '}${max}% OFF`
 }
 
 // ---------- Delivery ----------

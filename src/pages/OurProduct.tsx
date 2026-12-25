@@ -1,5 +1,6 @@
 import { offerLabel } from '../../convex/lib/pricing'
 import { Price } from '../components/shop/parts'
+import { cardVariant } from '../lib/shop'
 import { useMemo, useState } from 'react'
 import type { Product, ProductCategory } from '../data/products'
 
@@ -143,7 +144,7 @@ export default function OurProduct({ products, onViewProduct, onBuy, search = ''
                   <h2 className="font-serif text-xl leading-snug text-white">{product.name}</h2>
                   {product.price ? (
                     <p className="mt-1 text-sm font-bold text-gold">
-                      <Price price={product.price} product={product} />
+                      <Price variant={{ ...cardVariant(product)!, price: product.price }} product={product} />
                     </p>
                   ) : null}
 

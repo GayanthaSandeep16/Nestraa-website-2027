@@ -426,18 +426,20 @@ export function VideoLinksEditor({ links, onChange }: { links: string[]; onChang
 // ---------- Pack sizes with their own price and stock (Shop page) ----------
 
 // Price is kept as text while typing; ProductEditor turns it into a number when saving.
-export type VariantRow = { size: string; price: string; inStock: boolean }
+export type VariantRow = { size: string; price: string; inStock: boolean; discountPercent: string }
 
 const presetSizes = {
   solid: ['50g', '100g', '250g', '500g', '1kg'],
   liquid: ['100ml', '250ml', '500ml', '1L']
 }
 
-export function VariantsEditor({ rows, onChange, sizeType }: {
+export function VariantsEditor({ rows, onChange, sizeType, showDiscount }: {
   rows: VariantRow[]
   onChange: (rows: VariantRow[]) => void
   sizeType: 'solid' | 'liquid'
+  showDiscount: boolean
 }) {
+  const columns = showDiscount ? 'sm:grid-cols-[1fr_1fr_90px_130px_96px]' : 'sm:grid-cols-[1fr_1fr_130px_96px]'
   const update = (index: number, patch: Partial<VariantRow>) =>
     onChange(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)))
   const remove = (index: number) => onChange(rows.filter((_, i) => i !== index))
@@ -448,7 +450,7 @@ export function VariantsEditor({ rows, onChange, sizeType }: {
     ;[next[index], next[target]] = [next[target], next[index]]
     onChange(next)
   }
-  const add = (size = '') => onChange([...rows, { size, price: '', inStock: true }])
+  const add = (size = '') => onChange([...rows, { size, price: '', inStock: true, discountPercent: '' }])
 
   const used = new Set(rows.map((row) => row.size.trim().toLowerCase()))
   const suggestions = presetSizes[sizeType].filter((size) => !used.has(size.toLowerCase()))
@@ -456,9 +458,10 @@ export function VariantsEditor({ rows, onChange, sizeType }: {
   return (
     <div className="space-y-2">
       {rows.length ? (
-        <div className="hidden grid-cols-[1fr_1fr_130px_96px] gap-3 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:grid">
+        <div className={`hidden gap-3 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:grid ${columns}`}>
           <span>Size</span>
           <span>Price (LKR)</span>
+          {showDiscount ? <span>% off</span> : null}
           <span>Availability</span>
           <span />
         </div>
@@ -466,7 +469,7 @@ export function VariantsEditor({ rows, onChange, sizeType }: {
       {rows.map((row, index) => {
         const priceMissing = row.size.trim() !== '' && row.price.trim() === ''
         return (
-          <div key={index} className="grid grid-cols-2 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-[1fr_1fr_130px_96px] sm:border-0 sm:bg-transparent sm:p-1">
+          <div key={index} className={`grid grid-cols-2 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:border-0 sm:bg-transparent sm:p-1 ${columns}`}>
             <input
               value={row.size}
               onChange={(e) => update(index, { size: e.target.value })}
@@ -482,6 +485,16 @@ export function VariantsEditor({ rows, onChange, sizeType }: {
               aria-label={`Price for ${row.size || 'this size'}`}
               className={`${inputClass} ${priceMissing ? 'border-red-300' : ''}`}
             />
+            {showDiscount ? (
+              <input
+                value={row.discountPercent}
+                onChange={(e) => update(index, { discountPercent: e.target.value.replace(/\D/g, '') })}
+                inputMode="numeric"
+                placeholder="% off"
+                aria-label={`Percent off for ${row.size || 'this size'}`}
+                className={inputClass}
+              />
+            ) : null}
             <label className="flex items-center gap-2 text-sm text-slate-700">
               <Toggle checked={row.inStock} onChange={(inStock) => update(index, { inStock })} />
               <span className={row.inStock ? 'text-emerald-700' : 'text-slate-500'}>{row.inStock ? 'In stock' : 'Out of stock'}</span>

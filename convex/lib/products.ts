@@ -5,7 +5,13 @@ import { cleanUrl } from './url'
 export const categoryValidator = v.union(v.literal('Spices'), v.literal('Food'), v.literal('Herbal'))
 export type Category = Infer<typeof categoryValidator>
 
-export const variantValidator = v.object({ size: v.string(), price: v.number(), inStock: v.boolean() })
+export const variantValidator = v.object({
+  size: v.string(),
+  price: v.number(),
+  inStock: v.boolean(),
+  // This size's own percent off; 0 means none. Without it the product's discount applies.
+  discountPercent: v.optional(v.number())
+})
 export type Variant = Infer<typeof variantValidator>
 
 // Everything the product editor in the admin dashboard can change.
@@ -114,6 +120,10 @@ export function cleanVariants(input: Variant[]) {
     seen.add(key)
     if (!Number.isFinite(variant.price) || variant.price < 0) {
       throw new ConvexError(`Please enter a valid price for ${variant.size}.`)
+    }
+    const percent = variant.discountPercent
+    if (percent !== undefined && !(Number.isInteger(percent) && percent >= 0 && percent <= 90)) {
+      throw new ConvexError(`Please enter a discount from 0 to 90 percent for ${variant.size}.`)
     }
   }
   return variants

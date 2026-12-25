@@ -27,13 +27,13 @@ export default defineSchema({
     isPremium: v.optional(v.boolean()),
     discountActive: v.optional(v.boolean()),
     discountLabel: v.optional(v.string()),
-    // Percent taken off every pack size while discountActive is on.
+    // Percent off while discountActive is on, for pack sizes without their own (variants[].discountPercent).
     discountPercent: v.optional(v.number()),
     sizeType: v.optional(v.union(v.literal('solid'), v.literal('liquid'))),
     sizes: v.optional(v.array(v.string())),
     // Pack sizes sold on the Shop page, each with its own price and stock status.
     // `price` and `sizes` above are kept in step with the first size when saving.
-    variants: v.optional(v.array(v.object({ size: v.string(), price: v.number(), inStock: v.boolean() }))),
+    variants: v.optional(v.array(v.object({ size: v.string(), price: v.number(), inStock: v.boolean(), discountPercent: v.optional(v.number()) }))),
     // Shown on the Shop page (default true). Pricing fields are edited in Admin → Shop.
     inShop: v.optional(v.boolean()),
     isPublished: v.optional(v.boolean()),

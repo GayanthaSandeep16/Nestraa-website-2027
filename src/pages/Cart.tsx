@@ -24,7 +24,7 @@ export default function Cart({ products, onContinue, onOpenProduct }: CartProps)
   const lines = cart.map((item) => {
     const product = products.find((p) => p.slug === item.slug && p.inShop !== false)
     const variant = product && variantsOf(product).find((v) => v.size === item.size)
-    const unitPrice = product && variant?.inStock ? salePrice(variant.price, product) : undefined
+    const unitPrice = product && variant?.inStock ? salePrice(variant, product) : undefined
     return { ...item, product, variant, unitPrice, category: product?.category ?? '', lineTotal: unitPrice === undefined ? undefined : unitPrice * item.quantity }
   })
   const available = lines.filter((line) => line.unitPrice !== undefined)
@@ -62,7 +62,7 @@ export default function Cart({ products, onContinue, onOpenProduct }: CartProps)
                       {line.variant && line.unitPrice !== undefined ? (
                         <>
                           {' · '}
-                          <Price price={line.variant.price} product={line.product!} /> each
+                          <Price variant={line.variant} product={line.product!} /> each
                         </>
                       ) : null}
                     </p>

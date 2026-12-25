@@ -21,7 +21,7 @@ const sortOptions: { value: Sort; label: string }[] = [
 // What the card charges, after any discount. Used for sorting and the price filter.
 const cardPrice = (product: Product) => {
   const variant = cardVariant(product)
-  return variant && salePrice(variant.price, product)
+  return variant && salePrice(variant, product)
 }
 
 interface ShopProps {

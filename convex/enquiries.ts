@@ -119,7 +119,7 @@ export const order = mutation({
       }
       const variant = product.variants.find((option) => option.size === item.size)
       if (!variant?.inStock) throw new Error(`${product.name} (${item.size}) is out of stock.`)
-      const unitPrice = salePrice(variant.price, product)
+      const unitPrice = salePrice(variant, product)
       lines.push({ ...base, size: variant.size, unitPrice, lineTotal: unitPrice * item.quantity })
     }
 
